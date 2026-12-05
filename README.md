@@ -1,0 +1,129 @@
+# happy-maps
+
+A small, friendly map of the Netherlands, in 3D or flat. Fields from the national
+crop register, towns full of little houses, woods, water, roads, churches and
+windmills. The whole country fits in 18 MB of tiles, about 10 KB per 5 x 5 km.
+
+**[Live demo](https://icety.github.io/happy-maps/)** · used on [oogstwijzer.nl](https://oogstwijzer.nl)
+
+![happy-maps around Utrecht](docs/utrecht-3d.jpg)
+
+- **3D on three.js, with a flat 2D fallback.** three is loaded only when 3D is shown. Phones,
+  slow networks, "reduce motion" and devices without WebGL get the flat map.
+- **Markers with little models** (a vegetable garden, an orchard, a food forest...), labels that
+  stay out of each other's way, a start point, select and hover.
+- **Your own tiles.** `happy-maps cut nl` builds the whole country from open data in about half an
+  hour, politely and resumably, and you host the files wherever you like.
+- **Netherlands only**, on the Dutch RD grid (EPSG:28992). Other countries may come later.
+
+## Install
+
+```sh
+bun add github:Icety/happy-maps three
+```
+
+`three` (0.187 or newer) is a peer dependency. The viewer is plain ES modules for any bundler
+(Vite, Bun, esbuild). The tile pipeline needs [Bun](https://bun.sh) 1.4+.
+
+## Show a map
+
+```ts
+import { covers, mountMap, nl } from 'happy-maps'
+import 'happy-maps/style.css'
+import index from './tiles/brp2025-20261205/index.json'
+
+const tiles = { url: '/tiles/brp2025-20261205/', index }
+const start = { lat: 52.0907, lng: 5.1214, label: 'Utrecht' }
+
+if (covers(index, start.lat, start.lng)) {
+  const map = await mountMap(document.querySelector('#map')!, {
+    tiles,
+    start,
+    markers: [
+      { id: 'a', lat: 52.10, lng: 5.15, name: 'De Tuin', kind: 'self-harvest', badge: '8 min', rank: 8, highlight: true }
+    ],
+    strings: nl,                       // Dutch texts; English by default
+    onSelect: (id) => console.log('selected', id)
+  })
+  map.setMode('flat')
+}
+```
+
+The element needs `position: relative` (or absolute) and an explicit height; the map fills it. `covers(index, lat, lng)` tells you whether the cut has a tile there,
+so you can show your own message instead of an empty map.
+
+### Options
+
+| option | |
+|---|---|
+| `tiles` | `{ url, index }`: where the `.owt` files are served and the cut's `index.json` |
+| `start` | `{ lat, lng, label }`: the pill the first view is built around |
+| `markers` | `Marker[]`, see below |
+| `strings` | `Partial<MapStrings>`: every user-visible text. English by default, `nl` is exported |
+| `mode` | `'flat'` to start flat and stay flat |
+| `compact` | a short strip map (fewer labels, short credit) |
+| `maxRank` | on phones and in the strip, the first view only fits markers up to this rank |
+| `keepOut` | `() => Element[]`: page elements that labels must not hide under |
+| `onSelect`, `onHover`, `onMoved`, `onMode` | callbacks; `onMoved` only fires after user input |
+
+### Markers
+
+```ts
+type Marker = {
+  id: string
+  lat: number
+  lng: number
+  name: string
+  kind: MarkerKind      // 'self-harvest' | 'veg-box' | 'community-farm' | 'pick-your-own'
+                        // | 'food-forest' | 'orchard' | 'food-coop' | any other string
+  badge?: string        // the label text, e.g. "12 min"; the name when left out
+  rank?: number         // "nearest first" order; distance from the start when left out
+  highlight?: boolean   // a highlight ring and a check in the label
+  ariaLabel?: string
+  hidden?: boolean
+}
+```
+
+Every kind has its own little model. Unknown kinds draw as `self-harvest`.
+
+### The map object
+
+`mountMap` resolves when the flat map has painted, with `setMarkers`, `setStart`, `select`,
+`hover`, `setCompact`, `setMode`, `fit(ids?)`, `resize`, `destroy` and `mode`. Full types are in
+[`src/index.d.ts`](src/index.d.ts).
+
+### Styling
+
+All classes start with `hm-`. Set `--hm-ink`, `--hm-select` and `--hm-highlight` on a parent
+to match your colours. The map inherits your font.
+
+## Cut tiles
+
+```sh
+bunx happy-maps cut nl --out public/tiles          # the whole country: 29 min and 5.8 GB of downloads from cold (Dec 2026)
+bunx happy-maps cut utrecht                        # one province
+bunx happy-maps cut 130000,445000,150000,465000    # an RD box in metres
+```
+
+Downloads are cached in `~/.cache/happy-maps` (or `HAPPY_MAPS_CACHE`), so a rerun makes almost no
+requests, and a stopped run picks up where it was. Each cut gets its own folder, so you can serve
+it with a year-long `immutable` cache header. Details: [pipeline/README.md](pipeline/README.md).
+
+## Data and credits
+
+The tiles come from open data and the map must show its credits, which it does by itself:
+"© OpenStreetMap contributors, OpenMapTiles. Parcels 2025: RVO, PDOK." Tiles you publish are
+derived from OpenStreetMap and fall under the ODbL. See [DATA.md](DATA.md).
+
+## Develop
+
+```sh
+bun install
+bun run test        # vitest
+bun run typecheck
+bun run demo        # build and serve the demo on http://localhost:4350/happy-maps/
+```
+
+## License
+
+Code: [MIT](LICENSE). Tile data: see [DATA.md](DATA.md).

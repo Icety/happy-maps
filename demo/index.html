@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>happy-maps demo</title>
+  <meta name="description" content="A small, friendly 3D and flat map of the Netherlands, from tiny vector tiles.">
+  <link rel="stylesheet" href="../src/style.css">
+  <link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+  <header class="bar">
+    <h1 class="bar__name">happy-maps</h1>
+    <nav class="bar__places" aria-label="Places" id="places"></nav>
+    <div class="bar__tools">
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" class="seg__btn" data-mode="3d">3D</button>
+        <button type="button" class="seg__btn" data-mode="flat">Flat</button>
+      </div>
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" class="seg__btn" data-lang="en">EN</button>
+        <button type="button" class="seg__btn" data-lang="nl">NL</button>
+      </div>
+    </div>
+  </header>
+  <main class="stage">
+    <div class="map" id="map"></div>
+    <p class="why" id="why" hidden></p>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

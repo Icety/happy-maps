@@ -1,0 +1,35 @@
+:root {
+  --hm-ink: #13251B;
+  --paper: #FBF8EE;
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--hm-ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 16px; border-bottom: 1px solid rgba(19, 37, 27, .12); }
+.bar__name { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.bar__places { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
+.bar__tools { display: flex; gap: 8px; }
+
+.chip, .seg__btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+.chip { box-shadow: inset 0 0 0 1.5px rgba(19, 37, 27, .2); }
+.chip:hover, .seg__btn:hover { background: rgba(19, 37, 27, .06); }
+.chip[aria-pressed="true"] { background: var(--hm-ink); color: #fff; box-shadow: none; }
+.seg { display: flex; padding: 3px; border-radius: 12px; background: rgba(19, 37, 27, .07); }
+.seg__btn { min-height: 30px; padding: 0 10px; font-size: 14px; }
+.seg__btn[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 2px rgba(19, 37, 27, .2); }
+.chip:focus-visible, .seg__btn:focus-visible { outline: 3px solid var(--hm-ink); outline-offset: 2px; }
+
+.stage { position: relative; min-height: 0; }
+.map { position: absolute; inset: 0; }
+.why { position: absolute; left: 12px; top: 12px; z-index: 10; margin: 0; padding: 6px 10px; border-radius: 10px; background: #fff; font-size: 13px; box-shadow: 0 1px 4px rgba(19, 37, 27, .25); }
+.why[hidden] { display: none; }
+
+@media (max-width: 600px) {
+  .bar { padding: 8px 10px; gap: 8px; }
+  .bar__name { font-size: 17px; }
+  .bar__places { order: 3; flex-basis: 100%; }
+}

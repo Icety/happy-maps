@@ -1,0 +1,64 @@
+/* happy-maps. Every class starts with hm-. Reads --hm-ink (text and outlines), --hm-select (chosen marker) and
+   --hm-highlight (highlighted marker) from the page and inherits its font. */
+.hm-map { position: absolute; inset: 0; overflow: hidden; background: #BFE08A; isolation: isolate; color: var(--hm-ink, #13251B); border-radius: inherit; outline-offset: -3px; }
+.hm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.hm-canvas.is-drag { cursor: grabbing; }
+.hm-canvas.is-in { opacity: 0; transition: opacity .45s; z-index: 1; }
+.hm-canvas.is-in.is-on { opacity: 1; }
+.hm-compact .hm-canvas { pointer-events: none; touch-action: auto; }
+.hm-over { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.hm-over > * { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
+
+.hm-start { margin: 0; translate: calc(-50% + var(--sx, 0px)) calc(-100% - 12px); padding: 6px 14px; border-radius: 12px; background: var(--hm-ink, #13251B); color: #fff; font-size: 17px; font-weight: 750; line-height: 1.2; z-index: 3; }
+.hm-start::before { content: ""; position: absolute; left: calc(50% - var(--sx, 0px)); top: 100%; margin: -1px 0 0 -7px; border: 7px solid transparent; border-top: 8px solid var(--hm-ink, #13251B); border-bottom: 0; }
+.hm-start::after { content: ""; position: absolute; left: calc(50% - var(--sx, 0px)); top: calc(100% + 12px); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--hm-ink, #13251B); }
+
+.hm-marker { pointer-events: auto; touch-action: none; width: 0; height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.hm-marker::before { content: ""; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; } /* 44 px target */
+.hm-dot { position: absolute; left: calc(-6px + var(--dx, 0px)); top: calc(-6px + var(--dy, 0px)); width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--hm-ink, #13251B); transition: scale .15s; }
+.hm-pill { position: absolute; left: 0; bottom: calc(var(--lift, 8px) + 5px); translate: calc(-50% + var(--sx, 0px)) 0; display: none; align-items: center; height: 30px; padding: 0 11px; border-radius: 10px; --pc: #fff; background: var(--pc); font-size: 15px; font-weight: 700; line-height: 1; box-shadow: 0 1px 3px rgba(19, 37, 27, .28); }
+.hm-pill::after { content: ""; position: absolute; left: calc(50% - var(--sx, 0px)); top: 100%; margin: -1px 0 0 -6px; border: 6px solid transparent; border-top: 7px solid var(--pc); border-bottom: 0; }
+.hm-marker.is-label .hm-pill { display: flex; }
+.hm-marker.is-label .hm-dot { display: none; } /* the tip of the label points at the edge of the plate; the garden stays in view */
+.hm-marker.is-label::before { top: calc(-43px - var(--lift, 8px)); left: calc(-30px + var(--sx, 0px)); width: 60px; height: 44px; border-radius: 12px; }
+.hm-marker.is-highlight .hm-pill { --pc: var(--hm-highlight, #B9F27C); }
+.hm-marker.is-below .hm-pill { bottom: auto; top: calc(var(--lift, 8px) + 5px); }
+.hm-marker.is-below .hm-pill::after { top: auto; bottom: 100%; margin: 0 0 -1px -6px; border-top: 0; border-bottom: 7px solid var(--pc); }
+.hm-marker.is-below.is-label::before { top: calc(var(--lift, 8px) - 2px); }
+.hm-marker:not(.is-label)::before { left: calc(-22px + var(--dx, 0px)); top: calc(-22px + var(--dy, 0px)); }
+.hm-start.is-below { translate: calc(-50% + var(--sx, 0px)) 12px; }
+.hm-start.is-below::before { top: auto; bottom: 100%; margin: 0 0 -1px -7px; border-top: 0; border-bottom: 8px solid var(--hm-ink, #13251B); }
+.hm-start.is-below::after { top: -12px; }
+.hm-start.is-pin { translate: -50% -50%; padding: 0; font-size: 0; background: none; }
+.hm-start.is-pin::before { display: none; }
+.hm-start.is-pin::after { top: 50%; }
+.hm-marker.is-highlight .hm-pill::before { content: ""; width: 12px; height: 7px; margin: -4px 7px 0 0; border-left: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; rotate: -45deg; }
+.hm-marker.is-highlight .hm-dot { background: var(--hm-highlight, #B9F27C); }
+.hm-marker:not(.is-label) .hm-dot { width: 10px; height: 10px; left: calc(-5px + var(--dx, 0px)); top: calc(-5px + var(--dy, 0px)); box-shadow: 0 0 0 1.5px var(--hm-ink, #13251B); opacity: .92; }
+.hm-marker.is-hover { z-index: 4; }
+.hm-marker.is-hover .hm-pill, .hm-marker.is-on .hm-pill { --pc: var(--hm-ink, #13251B); color: #fff; }
+.hm-marker.is-hover .hm-dot, .hm-marker.is-on .hm-dot { scale: 1.3; background: var(--hm-select, #FF5FA2); }
+.hm-marker.is-on { z-index: 5; }
+.hm-marker:focus-visible .hm-pill, .hm-marker:focus-visible .hm-dot { outline: 3px solid var(--hm-ink, #13251B); outline-offset: 2px; }
+
+.hm-town { translate: -50% -50%; font-size: 13px; font-weight: 600; color: var(--hm-ink, #13251B); opacity: .7; text-shadow: 0 0 3px rgba(255, 255, 255, .9), 0 0 3px rgba(255, 255, 255, .9); }
+.hm-town.is-city { font-size: 15px; font-weight: 750; opacity: .82; }
+
+.hm-ui { position: absolute; right: 12px; bottom: 48px; z-index: 6; display: grid; border-radius: 12px; background: #fff; box-shadow: 0 1px 4px rgba(19, 37, 27, .25); overflow: hidden; }
+.hm-btn { width: 44px; height: 44px; padding: 0; border: 0; background: #fff; color: var(--hm-ink, #13251B); display: grid; place-items: center; cursor: pointer; }
+.hm-btn + .hm-btn { border-top: 1px solid rgba(19, 37, 27, .14); }
+.hm-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.hm-btn:hover { background: #F1F5EC; }
+.hm-btn:focus-visible { outline: 3px solid var(--hm-ink, #13251B); outline-offset: -3px; }
+.hm-credit { position: absolute; right: 8px; bottom: 6px; z-index: 6; margin: 0; padding: 2px 8px; border-radius: 9px; background: rgba(255, 255, 255, .78); font-size: 11px; line-height: 1.5; color: var(--hm-ink, #13251B); max-width: calc(100% - 16px); text-align: right; }
+.hm-credit a { color: inherit; }
+.hm-compact .hm-ui { display: none; }
+.hm-compact .hm-credit { left: 6px; right: auto; bottom: 4px; padding: 1px 6px; font-size: 10px; white-space: nowrap; }
+.hm-compact .hm-marker { pointer-events: none; }
+.hm-compact .hm-start { font-size: 15px; padding: 5px 11px; }
+[hidden].hm-btn, .hm-over > [hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .hm-canvas.is-in { transition: none; } }
+.hm-note { position: absolute; left: 8px; bottom: 6px; z-index: 6; margin: 0; padding: 4px 10px; border-radius: 9px; background: #fff; font-size: 13px; line-height: 1.4; color: var(--hm-ink, #13251B); box-shadow: 0 1px 4px rgba(19, 37, 27, .25); max-width: 60%; }
+.hm-note[hidden], .hm-compact .hm-note { display: none; }
+.hm-compact .hm-marker { touch-action: auto; }
+.hm-compact .hm-start.is-pin { font-size: 0; padding: 0; }

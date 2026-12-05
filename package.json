@@ -1,0 +1,62 @@
+{
+  "name": "happy-maps",
+  "version": "0.1.0",
+  "description": "A small, friendly 3D and flat map of the Netherlands: fields, towns, woods, churches and mills, from tiny vector tiles you cut yourself.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Icety/happy-maps.git"
+  },
+  "homepage": "https://github.com/Icety/happy-maps#readme",
+  "keywords": [
+    "map",
+    "netherlands",
+    "three.js",
+    "vector-tiles",
+    "pdok",
+    "openstreetmap"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./style.css": "./src/style.css",
+    "./pipeline": "./pipeline/index.ts"
+  },
+  "bin": {
+    "happy-maps": "./bin/happy-maps.ts"
+  },
+  "files": [
+    "src",
+    "pipeline",
+    "bin",
+    "README.md",
+    "LICENSE",
+    "DATA.md"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "demo": "bun demo/serve.ts",
+    "demo:build": "bun demo/build.ts"
+  },
+  "peerDependencies": {
+    "three": ">=0.187.0"
+  },
+  "dependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
+    "pbf": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "happy-dom": "^21.0.4",
+    "three": "0.187.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "bun": ">=1.4"
+  }
+}

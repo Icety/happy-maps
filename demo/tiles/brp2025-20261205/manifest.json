@@ -1,0 +1,62 @@
+{
+  "cut": "brp2025-20261205",
+  "region": "nl",
+  "created": "2026-12-05T08:28:46.943Z",
+  "year": 2025,
+  "sources": [
+    {
+      "name": "BRP Gewaspercelen",
+      "by": "RVO, via PDOK",
+      "licence": "CC0",
+      "year": 2025,
+      "url": "https://api.pdok.nl/rvo/gewaspercelen/ogc/v1/collections/brpgewas/items"
+    },
+    {
+      "name": "OpenStreetMap, OpenMapTiles schema",
+      "by": "OpenFreeMap",
+      "licence": "ODbL",
+      "snapshot": "https://tiles.openfreemap.org/planet/20261122_124456_pt/{z}/{x}/{y}.pbf"
+    },
+    {
+      "name": "OpenStreetMap churches and windmills",
+      "by": "Overpass API",
+      "licence": "ODbL"
+    },
+    {
+      "name": "BRK Bestuurlijke Gebieden, provinces",
+      "by": "Kadaster, via PDOK",
+      "licence": "CC BY 4.0",
+      "use": "only to choose which tiles exist, never drawn"
+    }
+  ],
+  "licences": [
+    "Percelen 2025: RVO, PDOK",
+    "© OpenStreetMap contributors",
+    "OpenMapTiles"
+  ],
+  "counts": {
+    "fields": 1513146,
+    "places": 3405,
+    "hubs": 3405,
+    "churches": 1849,
+    "mills": 1046,
+    "tiles": 1826,
+    "copied": 0
+  },
+  "history": [],
+  "summary": {
+    "cut": "brp2025-20261205",
+    "region": "nl",
+    "year": 2025,
+    "tiles": 1826,
+    "totalBytes": 18714312,
+    "largest": {
+      "key": "21_88",
+      "bytes": 30759
+    },
+    "over": [],
+    "requests": 2815,
+    "downloadBytes": 6036034232,
+    "minutes": 28.6
+  }
+}
