@@ -5,6 +5,8 @@
 import { TILE, Q, toRD, fromRD, tileKey, decodeTile } from './geo.js'
 import { clamp } from './look.js'
 import { create2d } from './view2d.js'
+import en from './locales/en.json' with { type: 'json' }
+import nl from './locales/nl.json' with { type: 'json' }
 
 // ---------- the tile index of a cut: one bit per tile of its extent, row by row from ty0, lowest bit first ----------
 const decoded = new WeakMap()
@@ -18,31 +20,9 @@ const hasTile = (index, tx, ty) => {
 // true when the map has land for this place. Outside it the page shows its own line and does not mount the map.
 export const covers = (index, lat, lng) => { const [x, y] = toRD(lat, lng); return hasTile(index, Math.floor(x / TILE), Math.floor(y / TILE)) }
 
-// ---------- strings: English by default, nl is the same in Dutch ----------
-const OSM = '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>', OMT = '<a href="https://openmaptiles.org/">OpenMapTiles</a>'
-const OSM_SHORT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openmaptiles.org/">OpenMapTiles</a>, RVO/PDOK'
-const en = {
-  map: 'Map of the land around you. Arrow keys move it, plus and minus zoom.',
-  zoomIn: 'Zoom in', zoomOut: 'Zoom out', home: 'Back to the start',
-  loadError: 'Part of the map did not load.',
-  credit: (year) => `Map: &copy; ${OSM}, ${OMT}. Parcels ${year}: RVO, PDOK.`,
-  creditShort: OSM_SHORT,
-  marker: (m) => (m.badge ? `${m.name}, ${m.badge}` : m.name), // the visible pill is part of the name (WCAG 2.5.3)
-  noWebGL: 'Your browser cannot show 3D.', saveData: 'Data saver is on.', slowNetwork: 'Your connection is slow.',
-  reducedMotion: 'You asked for less motion.', lightDevice: 'Your device is light.',
-  slow3d: 'The 3D map ran too slowly here.', failed3d: 'The 3D map did not load.',
-}
-export const nl = {
-  map: 'Kaart van het land om je heen. Pijltjes verschuiven, plus en min zoomen.',
-  zoomIn: 'Dichterbij', zoomOut: 'Verder weg', home: 'Terug naar het startpunt',
-  loadError: 'Een deel van de kaart laden lukte niet.',
-  credit: (year) => `Kaart: &copy; ${OSM}, ${OMT}. Percelen ${year}: RVO, PDOK.`,
-  creditShort: OSM_SHORT,
-  marker: (m) => (m.badge ? `${m.name}, ${m.badge}` : m.name),
-  noWebGL: 'Je browser kan geen 3D tonen.', saveData: 'Databesparing staat aan.', slowNetwork: 'Je verbinding is traag.',
-  reducedMotion: 'Je hebt minder beweging ingesteld.', lightDevice: 'Je apparaat is licht.',
-  slow3d: 'Het 3D-landschap liep hier te traag.', failed3d: 'Het 3D-landschap laden lukte niet.',
-}
+// ---------- strings: English by default, nl is the same in Dutch. One JSON file per language, {placeholders} in braces ----------
+export { en, nl }
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => (Object.hasOwn(values, key) ? String(values[key]) : all))
 
 // ---------- tiles: nearest first, four at a time, far ones are thrown away ----------
 function makeStore(perf, base, index) {
@@ -115,7 +95,7 @@ export async function mountMap(box, opts) {
   const root = el('div', 'hm-map'); root.tabIndex = 0; root.setAttribute('role', 'application')
   root.setAttribute('aria-label', say.map)
   const over = el('div', 'hm-over'), ui = el('div', 'hm-ui'), credit = el('p', 'hm-credit')
-  const setCredit = () => { credit.innerHTML = compact ? say.creditShort : say.credit(index.year) } // the BRP year of the index
+  const setCredit = () => { credit.innerHTML = compact ? say.creditShort : fill(say.credit, { year: index.year }) } // the BRP year of the index
   const btn = (cls, label, html) => { const b = el('button', cls); b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = html; ui.append(b); return b }
   const bIn = btn('hm-btn', say.zoomIn, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>')
   const bOut = btn('hm-btn', say.zoomOut, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>')
@@ -144,7 +124,7 @@ export async function mountMap(box, opts) {
         over.append(m); marks.set(f.id, m)
       }
       m.classList.toggle('is-highlight', !!f.highlight)
-      m.setAttribute('aria-label', f.ariaLabel ?? say.marker(f))
+      m.setAttribute('aria-label', f.ariaLabel ?? fill(f.badge ? say.marker : say.markerNoBadge, f)) // the visible pill is part of the name (WCAG 2.5.3)
     }
   }
   const setStartPoint = (s) => { const [x, y] = toRD(+s.lat, +s.lng); start = { ...s, x, y }; area = areaOf(x, y); startEl.textContent = s.label }

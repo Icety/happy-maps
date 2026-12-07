@@ -23,6 +23,7 @@
       "default": "./src/index.js"
     },
     "./style.css": "./src/style.css",
+    "./locales/*.json": "./src/locales/*.json",
     "./pipeline": "./pipeline/index.ts"
   },
   "bin": {

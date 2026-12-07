@@ -59,7 +59,7 @@ so you can show your own message instead of an empty map.
 | `tiles` | `{ url, index }`: where the `.owt` files are served and the cut's `index.json` |
 | `start` | `{ lat, lng, label }`: the pill the first view is built around |
 | `markers` | `Marker[]`, see below |
-| `strings` | `Partial<MapStrings>`: every user-visible text. English by default, `nl` is exported |
+| `strings` | `Partial<MapStrings>`: every user-visible text. English by default, see [Languages](#languages) |
 | `mode` | `'flat'` to start flat and stay flat |
 | `compact` | a short strip map (fewer labels, short credit) |
 | `maxRank` | on phones and in the strip, the first view only fits markers up to this rank |
@@ -91,6 +91,29 @@ Every kind has its own little model. Unknown kinds draw as `self-harvest`.
 `mountMap` resolves when the flat map has painted, with `setMarkers`, `setStart`, `select`,
 `hover`, `setCompact`, `setMode`, `fit(ids?)`, `resize`, `destroy` and `mode`. Full types are in
 [`src/index.d.ts`](src/index.d.ts).
+
+### Languages
+
+The map speaks English by default. `en` and `nl` (Dutch) are exported; pass one as `strings`:
+
+```ts
+import { mountMap, nl } from 'happy-maps'
+
+mountMap(el, { tiles, start, markers, strings: nl })
+```
+
+To change a few texts, spread a language and override single keys. Placeholders are in braces:
+`{year}` in `credit` is the parcel year of the cut, `{name}` and `{badge}` in `marker` come from the
+marker (`markerNoBadge` is used when it has no badge).
+
+```ts
+strings: { ...nl, marker: '{name}, {badge} fietsen' }
+```
+
+To add a language, copy [`src/locales/en.json`](src/locales/en.json), translate the values, keep
+the keys and placeholders, and pass it as `strings`. The files are exported as
+`happy-maps/locales/en.json` and `happy-maps/locales/nl.json`. A pull request with a new language
+is welcome. `credit` and `creditShort` are HTML; keep their links.
 
 ### Styling
 

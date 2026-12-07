@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { covers, mountMap, nl } from '../src/index.js'
+import { covers, en, mountMap, nl } from '../src/index.js'
 import type { HappyMap, MapOptions, MapStrings, TileIndex } from '../src/index.js'
 import { TILE, fromRD, toRD } from '../src/geo.js'
 import national from '../demo/tiles/brp2025-20261205/index.json'
@@ -78,6 +78,31 @@ describe('credit', () => {
       seen.push([name, box.querySelector('.hm-credit')?.textContent])
     }
     expect(seen).toEqual(rows.map(([name, , text]) => [name, text]))
+  })
+})
+
+describe('strings', () => {
+  // A new language starts as a copy of en.json: a key or placeholder lost in a copy would show up as an empty or broken text.
+  it('gives every language the keys and placeholders of English', () => {
+    const shape = (strings: MapStrings): [string, string[]][] => Object.entries(strings).map(([key, text]) => [key, text.match(/\{\w+\}/g) ?? []])
+    expect(shape(nl)).toEqual(shape(en))
+  })
+
+  it('names a marker with its badge, without one, and with a key the page overrides', async () => {
+    const markers = [
+      { id: 'a', lat: 53.31, lng: 6.61, name: 'Example garden', kind: 'self-harvest', badge: '8 min' },
+      { id: 'b', lat: 53.29, lng: 6.59, name: 'Example orchard', kind: 'orchard' }
+    ]
+    const rows: [string, Partial<MapStrings> | undefined, string[]][] = [
+      ['English default', undefined, ['Example garden, 8 min', 'Example orchard']],
+      ['nl with a page override', { ...nl, marker: '{name}, {badge} fietsen' }, ['Example garden, 8 min fietsen', 'Example orchard']]
+    ]
+    const seen: [string, (string | null)[]][] = []
+    for (const [name, strings] of rows) {
+      const { box } = await mount({ markers, strings })
+      seen.push([name, [...box.querySelectorAll('.hm-marker')].map((m) => m.getAttribute('aria-label'))])
+    }
+    expect(seen).toEqual(rows.map(([name, , labels]) => [name, labels]))
   })
 })
 

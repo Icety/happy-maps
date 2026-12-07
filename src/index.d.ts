@@ -41,7 +41,7 @@ export type Marker = {
   rank?: number
   // a ring and a check mark; highlighted markers in view always get a label
   highlight?: boolean
-  // the accessible name of the marker; strings.marker(marker) when left out
+  // the accessible name of the marker; strings.marker (or strings.markerNoBadge) when left out
   ariaLabel?: string
   // hidden markers are not drawn, but houses and trees keep clear of them
   hidden?: boolean
@@ -59,16 +59,21 @@ export type MapMoved = {
   away: boolean
 }
 
-// Every text the map shows or reads out. credit and creditShort are HTML.
+// Every text the map shows or reads out, as plain strings: src/locales/en.json has them all.
+// credit and creditShort are HTML. {year} is the BRP year of the cut; {name} and {badge} come from the marker.
 export type MapStrings = {
   map: string
   zoomIn: string
   zoomOut: string
   home: string
   loadError: string
-  credit: (year: number) => string
+  // has {year}
+  credit: string
   creditShort: string
-  marker: (marker: Marker) => string
+  // the accessible name of a marker with a badge, has {name} and {badge}
+  marker: string
+  // the accessible name of a marker without a badge, has {name}
+  markerNoBadge: string
   // reasons passed to onMode when the map stays or goes flat
   noWebGL: string
   saveData: string
@@ -83,7 +88,7 @@ export type MapOptions = {
   tiles: MapTiles
   markers: Marker[]
   start: MapStart
-  // English by default; pass nl, or any part of MapStrings
+  // English by default; pass nl, or nl or en with some keys of your own
   strings?: Partial<MapStrings>
   // a low strip without controls or dragging
   compact?: boolean
@@ -141,5 +146,6 @@ export declare function mountMap(el: HTMLElement, opts: MapOptions): Promise<Hap
 // true when the cut has a tile at this place
 export declare function covers(index: TileIndex, lat: number, lng: number): boolean
 
-// every text in Dutch
+// every text in English (the default) and in Dutch: src/locales/en.json and nl.json
+export declare const en: MapStrings
 export declare const nl: MapStrings

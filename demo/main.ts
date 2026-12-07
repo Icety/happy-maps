@@ -1,4 +1,4 @@
-import { covers, mountMap, nl } from '../src/index.js'
+import { covers, en, mountMap, nl } from '../src/index.js'
 import type { HappyMap, MapMode, MapStart, Marker, MarkerKind, TileIndex } from '../src/index.js'
 
 // The demo: the national cut, six places with made-up markers, a 3D/flat toggle and an English/Dutch toggle.
@@ -135,7 +135,7 @@ const mount = async (): Promise<void> => {
     tiles: { url: CUT, index },
     markers: markersOf(place),
     start: place,
-    strings: state.lang === 'nl' ? nl : undefined,
+    strings: state.lang === 'nl' ? nl : en,
     mode: state.flat ? 'flat' : undefined,
     maxRank: 30,
     onMode: showMode

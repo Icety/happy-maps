@@ -1,0 +1,18 @@
+{
+  "map": "Map of the land around you. Arrow keys move it, plus and minus zoom.",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "home": "Back to the start",
+  "loadError": "Part of the map did not load.",
+  "credit": "Map: &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>, <a href=\"https://openmaptiles.org/\">OpenMapTiles</a>. Parcels {year}: RVO, PDOK.",
+  "creditShort": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>, <a href=\"https://openmaptiles.org/\">OpenMapTiles</a>, RVO/PDOK",
+  "marker": "{name}, {badge}",
+  "markerNoBadge": "{name}",
+  "noWebGL": "Your browser cannot show 3D.",
+  "saveData": "Data saver is on.",
+  "slowNetwork": "Your connection is slow.",
+  "reducedMotion": "You asked for less motion.",
+  "lightDevice": "Your device is light.",
+  "slow3d": "The 3D map ran too slowly here.",
+  "failed3d": "The 3D map did not load."
+}

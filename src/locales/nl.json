@@ -1,0 +1,18 @@
+{
+  "map": "Kaart van het land om je heen. Pijltjes verschuiven, plus en min zoomen.",
+  "zoomIn": "Dichterbij",
+  "zoomOut": "Verder weg",
+  "home": "Terug naar het startpunt",
+  "loadError": "Een deel van de kaart laden lukte niet.",
+  "credit": "Kaart: &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>, <a href=\"https://openmaptiles.org/\">OpenMapTiles</a>. Percelen {year}: RVO, PDOK.",
+  "creditShort": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>, <a href=\"https://openmaptiles.org/\">OpenMapTiles</a>, RVO/PDOK",
+  "marker": "{name}, {badge}",
+  "markerNoBadge": "{name}",
+  "noWebGL": "Je browser kan geen 3D tonen.",
+  "saveData": "Databesparing staat aan.",
+  "slowNetwork": "Je verbinding is traag.",
+  "reducedMotion": "Je hebt minder beweging ingesteld.",
+  "lightDevice": "Je apparaat is licht.",
+  "slow3d": "Het 3D-landschap liep hier te traag.",
+  "failed3d": "Het 3D-landschap laden lukte niet."
+}
