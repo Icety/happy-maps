@@ -2,7 +2,7 @@
 import { parseArgs, USAGE } from '../pipeline/cli'
 import { cutRegion } from '../pipeline/run'
 
-// happy-maps cut <nl | provincie | x0,y0,x1,y1> [--out <dir>] [--cut <id>]; see pipeline/README.md.
+// happy-maps cut <nl | province | x0,y0,x1,y1> [--out <dir>] [--cut <id>]; see pipeline/README.md.
 
 async function main(): Promise<void> {
   const command = parseArgs(Bun.argv.slice(2), process.cwd())

@@ -14,7 +14,7 @@ import { runTiles } from '../pipeline/run'
 import type { BlockInfo, Sources } from '../pipeline/run'
 import type { Field, Place, Ring } from '../pipeline/types'
 
-// A cut over a fake 2 x 2 block world (provinces West and Oost, 16 tiles of 5 km in four
+// A cut over a fake 2 x 2 block world (provinces West and East, 16 tiles of 5 km in four
 // 50 km blocks), a temp folder for --out and the cache, no network.
 
 const square = (x0: number, y0: number, x1: number, y1: number): Ring => [x0, y0, x1, y0, x1, y1, x0, y1]
@@ -28,9 +28,9 @@ function world(version = 1): World {
   let calls = 0, places = 0
   const provinceList: Province[] = [
     { name: 'West', rings: [square(40_000, 40_000, 50_000, 60_000)] },
-    { name: 'Oost', rings: [square(50_000, 40_000, 60_000, 60_000)] }
+    { name: 'East', rings: [square(50_000, 40_000, 60_000, 60_000)] }
   ]
-  const placeList: Place[] = [{ c: 0, x: 47_000, y: 47_000, n: 'Stad' }, { c: 2, x: 53_000, y: 56_000, n: 'Dorp' }]
+  const placeList: Place[] = [{ c: 0, x: 47_000, y: 47_000, n: 'City' }, { c: 2, x: 53_000, y: 56_000, n: 'Village' }]
   const raw: RawMark[] = [
     { id: 'node/1', x: 47_100, y: 47_100, tags: { building: 'church' } },
     { id: 'node/2', x: 55_000, y: 45_000, tags: { man_made: 'windmill' } }

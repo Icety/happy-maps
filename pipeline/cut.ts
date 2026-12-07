@@ -6,8 +6,8 @@ import type { CutInput, Ring, Tile } from './types'
 // features in RD metres in, OW2 tile objects for the requested keys out. Features may
 // reach outside the requested keys; those parts are dropped.
 
-const HOUT = CROPS.indexOf('hout')
-const SLOOT = CROPS.indexOf('sloot')
+const TREES = CROPS.indexOf('trees')
+const DITCH = CROPS.indexOf('ditch')
 const MIN_PART = 1200 // m2: the least of a field that is drawn in one tile
 
 const emptyTile = (): Tile => ({ cover: [], built: [], fields: [], water: [], ways: [], roads: [], places: [], hubs: [], marks: [] })
@@ -28,7 +28,7 @@ export function cutTiles(input: CutInput, keys: string[]): Map<string, Tile> {
   }
 
   for (const f of input.fields) {
-    const thin = f.c === SLOOT || f.c === HOUT
+    const thin = f.c === DITCH || f.c === TREES
     if (Math.abs(area(f.r)) < (thin ? 1200 : 2000)) continue
     const r = simplifyRing(f.r, thin ? 6 : 10), jit = hash(f.id) % 16
     over(bbox(r), (t, ox, oy) => {

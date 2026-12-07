@@ -57,7 +57,7 @@ describe('cutTiles', () => {
       ],
       polys: [{ layer: 'water', c: 0, r: [rect(149500, 453000, 150500, 453500)] }],
       lines: [{ layer: 'roads', c: 1, p: [149000, 452000, 151000, 452000] }],
-      places: [{ c: 2, x: 150500, y: 451000, n: 'Dorp' }],
+      places: [{ c: 2, x: 150500, y: 451000, n: 'Village' }],
       hubs: [{ c: 2, x: 150500, y: 451000 }],
       marks: [{ c: 1, x: 147000, y: 454000 }]
     }
@@ -75,7 +75,7 @@ describe('cutTiles', () => {
     expect(east.water).toHaveLength(1)
     expect(west.roads.map(l => l.p)).toEqual([[1000, 500, 1250, 500]])
     expect(east.roads.map(l => l.p)).toEqual([[0, 500, 250, 500]])
-    expect(east.places).toEqual([{ c: 2, x: 125, y: 250, n: 'Dorp' }])
+    expect(east.places).toEqual([{ c: 2, x: 125, y: 250, n: 'Village' }])
     expect(west.places).toEqual([])
     expect(west.hubs).toEqual([{ c: 2, x: 1375, y: 250 }])
     expect(east.hubs).toEqual([{ c: 2, x: 125, y: 250 }])
@@ -87,15 +87,15 @@ describe('cutTiles', () => {
     }
   })
 
-  it('leaves out fields under 2000 m2 (1200 m2 for hout) and clipped parts under 1200 m2', () => {
-    const HOUT = 12
+  it('leaves out fields under 2000 m2 (1200 m2 for trees) and clipped parts under 1200 m2', () => {
+    const TREES = 12
     const field = (c: number, r: Ring): Field => ({ id: 'f', c, r })
     const cases: { name: string, field: Field, west: number, east: number }[] = [
-      { name: 'gras of 1900 m2', field: field(0, rect(151000, 451000, 151050, 451038)), west: 0, east: 0 },
-      { name: 'gras of 2100 m2', field: field(0, rect(151000, 451000, 151050, 451042)), west: 0, east: 1 },
-      { name: 'hout of 1100 m2', field: field(HOUT, rect(151000, 451000, 151050, 451022)), west: 0, east: 0 },
-      { name: 'hout of 1300 m2', field: field(HOUT, rect(151000, 451000, 151050, 451026)), west: 0, east: 1 },
-      { name: 'akker of 3000 m2 with 640 m2 over the border', field: field(10, rect(149980, 451000, 150080, 451030)), west: 0, east: 1 }
+      { name: 'grass of 1900 m2', field: field(0, rect(151000, 451000, 151050, 451038)), west: 0, east: 0 },
+      { name: 'grass of 2100 m2', field: field(0, rect(151000, 451000, 151050, 451042)), west: 0, east: 1 },
+      { name: 'trees of 1100 m2', field: field(TREES, rect(151000, 451000, 151050, 451022)), west: 0, east: 0 },
+      { name: 'trees of 1300 m2', field: field(TREES, rect(151000, 451000, 151050, 451026)), west: 0, east: 1 },
+      { name: 'arable of 3000 m2 with 640 m2 over the border', field: field(10, rect(149980, 451000, 150080, 451030)), west: 0, east: 1 }
     ]
     for (const c of cases) {
       const tiles = cutTiles({ ...EMPTY, fields: [c.field] }, ['29_90', '30_90'])

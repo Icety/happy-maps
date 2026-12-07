@@ -104,5 +104,5 @@ blocks (`createClient`, `brpFields`, `osmFeatures`, `marks`, `thin`, `tilesFor`,
 | OpenStreetMap churches and windmills | Overpass API | ODbL | the marks |
 | BRK Bestuurlijke Gebieden, provinciegebied | Kadaster, via PDOK | CC BY 4.0 | only to choose which tiles exist, never drawn |
 
-Tiles you cut contain OpenStreetMap data (ODbL). Credit on the map: "Percelen <year>: RVO, PDOK", "© OpenStreetMap contributors"
+Tiles you cut contain OpenStreetMap data (ODbL). Credit on the map: "Parcels <year>: RVO, PDOK", "© OpenStreetMap contributors"
 and "OpenMapTiles".

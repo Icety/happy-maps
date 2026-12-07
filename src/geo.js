@@ -16,14 +16,14 @@ export const tileKey = (tx, ty) => `${tx}_${ty}`
 export const tileOf = (x, y) => [Math.floor(x / TILE), Math.floor(y / TILE)]
 
 // crop groups of the fields (BRP 2025) and the classes of the other layers
-export const CROPS = ['gras', 'mais', 'aardappel', 'graan', 'biet', 'groente', 'bloem', 'fruit', 'natuur', 'braak', 'akker', 'sloot', 'hout']
-export const COVER = ['bos', 'zand', 'heide', 'moeras', 'park']
-export const BUILT = ['wonen', 'werk']
-export const WAYS = ['rivier', 'kanaal']
-export const ROADS = ['snelweg', 'hoofdweg', 'weg', 'lokaal', 'spoor']
+export const CROPS = ['grass', 'maize', 'potato', 'grain', 'beet', 'vegetable', 'flower', 'fruit', 'nature', 'fallow', 'arable', 'ditch', 'trees']
+export const COVER = ['wood', 'sand', 'heath', 'wetland', 'park']
+export const BUILT = ['residential', 'industrial']
+export const WAYS = ['river', 'canal']
+export const ROADS = ['motorway', 'primary', 'secondary', 'tertiary', 'rail']
 export const PLACES = ['city', 'town', 'village', 'suburb']
 export const REACH = [3800, 1500, 650, 900] // metres: how far a place makes its surroundings a town
-export const MARKS = ['kerk', 'molen']
+export const MARKS = ['church', 'mill']
 export const LAYERS = ['cover', 'built', 'fields', 'water', 'ways', 'roads']
 const LINES = { ways: 1, roads: 1 }
 
@@ -50,7 +50,7 @@ export function encodeTile(t) {
 
 export function decodeTile(buf) {
   const b = new Uint8Array(buf); let i = 3
-  if (b[0] !== 79 || b[1] !== 87 || b[2] !== 50) throw new Error('geen kaarttegel')
+  if (b[0] !== 79 || b[1] !== 87 || b[2] !== 50) throw new Error('not an OW2 tile')
   const uv = () => { let n = 0, m = 1, v; do { v = b[i++]; n += (v & 127) * m; m *= 128 } while (v > 127); return n }
   const vi = () => { const n = uv(); return n % 2 ? -(n + 1) / 2 : n / 2 }
   const t = {}

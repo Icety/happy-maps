@@ -26,6 +26,7 @@
 .hm-marker.is-below .hm-pill::after { top: auto; bottom: 100%; margin: 0 0 -1px -6px; border-top: 0; border-bottom: 7px solid var(--pc); }
 .hm-marker.is-below.is-label::before { top: calc(var(--lift, 8px) - 2px); }
 .hm-marker:not(.is-label)::before { left: calc(-22px + var(--dx, 0px)); top: calc(-22px + var(--dy, 0px)); }
+.hm-marker.is-held.is-label::after { content: ""; position: absolute; left: calc(-22px + var(--dx, 0px)); top: calc(-22px + var(--dy, 0px)); width: 44px; height: 44px; border-radius: 50%; } /* the dot's target stays while the pointer that found it rests there */
 .hm-start.is-below { translate: calc(-50% + var(--sx, 0px)) 12px; }
 .hm-start.is-below::before { top: auto; bottom: 100%; margin: 0 0 -1px -7px; border-top: 0; border-bottom: 8px solid var(--hm-ink, #13251B); }
 .hm-start.is-below::after { top: -12px; }

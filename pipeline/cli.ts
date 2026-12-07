@@ -2,10 +2,10 @@ import { resolve } from 'node:path'
 
 // Argument parsing of bin/happy-maps.ts, kept apart so it runs under Vitest on Node.
 
-export const USAGE = `usage: happy-maps cut <nl | provincie | x0,y0,x1,y1> [--out <dir>] [--cut <id>]
+export const USAGE = `usage: happy-maps cut <nl | province | x0,y0,x1,y1> [--out <dir>] [--cut <id>]
 
   nl             the whole Netherlands
-  provincie      one province, e.g. utrecht or "noord holland" (case and accents free)
+  province       one province, e.g. utrecht or "noord holland" (case and accents free)
   x0,y0,x1,y1    an RD bbox in metres (EPSG:28992)
 
   --out <dir>    where the cut goes, as <dir>/<cut>/ (default ./tiles)

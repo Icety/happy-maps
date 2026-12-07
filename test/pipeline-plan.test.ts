@@ -162,7 +162,7 @@ describe('country-wide thinning', () => {
   const byPlace = <T extends { x: number, y: number }>(list: T[]): T[] => [...list].sort((a, b) => a.x - b.x || a.y - b.y)
 
   it('leaves out ruined, disused and pumping mills and keeps one church per 2400 m, one mill per 700 m, 300 m apart, nearest a centre first', () => {
-    const places: Place[] = [{ c: 2, x: 150000, y: 450000, n: 'Dorp' }]
+    const places: Place[] = [{ c: 2, x: 150000, y: 450000, n: 'Village' }]
     const raw: RawMark[] = [
       church('far', 151500, 450000), // 1400 m from 'near': kept only if the input order wins
       church('near', 150100, 450000),
@@ -186,20 +186,20 @@ describe('country-wide thinning', () => {
 
   it('puts the hub of a city, town or village on a church within min(0.6 x reach, 900 m) of its centre', () => {
     const places: Place[] = [
-      { c: 0, x: 200000, y: 500000, n: 'Stad' }, // limit 900
-      { c: 1, x: 220000, y: 500000, n: 'Plaats' }, // limit 900
-      { c: 2, x: 240000, y: 500000, n: 'Dorp' }, // limit 390
-      { c: 2, x: 260000, y: 500000, n: 'Gehucht' },
-      { c: 3, x: 280000, y: 500000, n: 'Wijk' }, // suburbs keep their centre
-      { c: 2, x: 300000, y: 500000, n: 'Molendorp' } // a mill is no heart
+      { c: 0, x: 200000, y: 500000, n: 'City' }, // limit 900
+      { c: 1, x: 220000, y: 500000, n: 'Town' }, // limit 900
+      { c: 2, x: 240000, y: 500000, n: 'Village' }, // limit 390
+      { c: 2, x: 260000, y: 500000, n: 'Hamlet' },
+      { c: 3, x: 280000, y: 500000, n: 'Suburb' }, // suburbs keep their centre
+      { c: 2, x: 300000, y: 500000, n: 'Millbrook' } // a mill is no heart
     ]
     const raw: RawMark[] = [
-      church('stad', 200850, 500000),
-      church('plaats', 220950, 500000),
-      church('dorp', 240380, 500000),
-      church('gehucht', 260400, 500000),
-      church('wijk', 280100, 500000),
-      mill('molen', 300050, 500000)
+      church('city', 200850, 500000),
+      church('town', 220950, 500000),
+      church('village', 240380, 500000),
+      church('hamlet', 260400, 500000),
+      church('suburb', 280100, 500000),
+      mill('mill', 300050, 500000)
     ]
 
     expect(byPlace(thin(places, raw).hubs)).toEqual([
@@ -214,17 +214,17 @@ describe('country-wide thinning', () => {
 
   it('gives the same marks and hubs for the country as one region and as two overlapping halves', () => {
     const places: Place[] = [
-      { c: 0, x: 200000, y: 500000, n: 'Stad' },
-      { c: 2, x: 240100, y: 500000, n: 'Dorp' }, // the same place twice, 100 m apart: one of them goes
-      { c: 2, x: 240000, y: 500000, n: 'Dorp' },
-      { c: 3, x: 240000, y: 500000, n: 'Dorp' }, // and once more as a suburb on the same spot
-      { c: 2, x: 300000, y: 500000, n: 'Gelijk' }
+      { c: 0, x: 200000, y: 500000, n: 'City' },
+      { c: 2, x: 240100, y: 500000, n: 'Village' }, // the same place twice, 100 m apart: one of them goes
+      { c: 2, x: 240000, y: 500000, n: 'Village' },
+      { c: 3, x: 240000, y: 500000, n: 'Village' }, // and once more as a suburb on the same spot
+      { c: 2, x: 300000, y: 500000, n: 'Between' }
     ]
     const raw: RawMark[] = [
-      church('stad', 200300, 500000),
-      mill('molen', 239000, 500000),
-      church('noord', 300000, 501000), // as near to 'Gelijk' as 'zuid', 2000 m apart: one of them goes
-      church('zuid', 300000, 499000)
+      church('city', 200300, 500000),
+      mill('mill', 239000, 500000),
+      church('north', 300000, 501000), // as near to 'Between' as 'south', 2000 m apart: one of them goes
+      church('south', 300000, 499000)
     ]
     const west = (p: { x: number }): boolean => p.x <= 260000
     const east = (p: { x: number }): boolean => p.x >= 230000

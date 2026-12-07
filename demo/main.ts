@@ -18,15 +18,26 @@ const PLACES: Place[] = [
   { id: 'maastricht', label: 'Maastricht', lat: 50.8514, lng: 5.6910 }
 ]
 
-// Made-up examples, never real places: a name per kind, put around each start at [east km, north km].
-const NAMES: Record<string, string> = {
-  'self-harvest': 'Voorbeeldtuin',
-  'veg-box': 'Voorbeeldpakket',
-  'community-farm': 'Voorbeeldboerderij',
-  'pick-your-own': 'Voorbeeldpluktuin',
-  'food-forest': 'Voorbeeldvoedselbos',
-  orchard: 'Voorbeeldboomgaard',
-  'food-coop': 'Voorbeeldvoko'
+// Made-up examples, never real places: a name per kind and language, put around each start at [east km, north km].
+const NAMES: Record<Lang, Record<string, string>> = {
+  en: {
+    'self-harvest': 'Example garden',
+    'veg-box': 'Example veg box',
+    'community-farm': 'Example farm',
+    'pick-your-own': 'Example flower field',
+    'food-forest': 'Example food forest',
+    orchard: 'Example orchard',
+    'food-coop': 'Example food coop'
+  },
+  nl: {
+    'self-harvest': 'Voorbeeldtuin',
+    'veg-box': 'Voorbeeldpakket',
+    'community-farm': 'Voorbeeldboerderij',
+    'pick-your-own': 'Voorbeeldpluktuin',
+    'food-forest': 'Voorbeeldvoedselbos',
+    orchard: 'Voorbeeldboomgaard',
+    'food-coop': 'Voorbeeldvoko'
+  }
 }
 const AROUND: [kind: MarkerKind, east: number, north: number, highlight: boolean][] = [
   ['self-harvest', 2.6, -1.8, true],
@@ -44,7 +55,7 @@ const markersOf = (place: Place): Marker[] => AROUND.map(([kind, east, north, hi
   const min = Math.round(Math.hypot(east, north) * MIN_PER_KM)
   return {
     id: `${place.id}-${kind}`,
-    name: `${NAMES[kind] ?? 'Voorbeeld'} ${place.label}`,
+    name: `${NAMES[state.lang][kind] ?? NAMES[state.lang]['self-harvest']} ${place.label}`,
     kind,
     lat: place.lat + north * KM_LAT,
     lng: place.lng + east * KM_LAT / Math.cos(place.lat * Math.PI / 180),

@@ -40,7 +40,7 @@ if (covers(index, start.lat, start.lng)) {
     tiles,
     start,
     markers: [
-      { id: 'a', lat: 52.10, lng: 5.15, name: 'De Tuin', kind: 'self-harvest', badge: '8 min', rank: 8, highlight: true }
+      { id: 'a', lat: 52.10, lng: 5.15, name: 'Example garden', kind: 'self-harvest', badge: '8 min', rank: 8, highlight: true }
     ],
     strings: nl,                       // Dutch texts; English by default
     onSelect: (id) => console.log('selected', id)

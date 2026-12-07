@@ -20,27 +20,28 @@ const RD_CRS = 'http://www.opengis.net/def/crs/EPSG/0/28992'
 type Position = number[]
 type BrpFeature = {
   id: string | number
-  properties: { category: string, gewas: string, jaar: number }
+  properties: { category: string, gewas: string, jaar: number } // field names as the PDOK API sends them (crop, year)
   geometry: { type: 'Polygon', coordinates: Position[][] } | { type: 'MultiPolygon', coordinates: Position[][][] }
 }
 type BrpPage = { features: BrpFeature[], links?: { rel: string, href: string }[] }
 
+// The BRP's own Dutch category and crop names (gewas) to a crop class; the patterns match its values.
 const crop = (cat: string, g: string): number => {
   const s = g.toLowerCase()
   const is = (n: string): number => CROPS.indexOf(n)
   if (/sloot|water|poel/.test(s)) return -1 // ditches are left out: they made the land busy and were a third of the weight
-  if (cat === 'Landschapselement') return /hout|bos|boom|heg|haag|struweel|singel|griend/.test(s) ? is('hout') : -1
-  if (cat === 'Grasland' || /^gras/.test(s)) return is('gras')
-  if (/ma[iï]s/.test(s)) return is('mais')
-  if (/aardappel/.test(s)) return is('aardappel')
-  if (/tarwe|gerst|rogge|haver|triticale|spelt|graan|koolzaad|raapzaad/.test(s)) return is('graan')
-  if (/biet/.test(s)) return is('biet')
-  if (/tulp|lelie|narcis|bloem|hyacint|dahlia|gladiool|krokus|iris|zantedeschia|pioen|bolgewas|knolgewas/.test(s)) return is('bloem')
+  if (cat === 'Landschapselement') return /hout|bos|boom|heg|haag|struweel|singel|griend/.test(s) ? is('trees') : -1
+  if (cat === 'Grasland' || /^gras/.test(s)) return is('grass')
+  if (/ma[iï]s/.test(s)) return is('maize')
+  if (/aardappel/.test(s)) return is('potato')
+  if (/tarwe|gerst|rogge|haver|triticale|spelt|graan|koolzaad|raapzaad/.test(s)) return is('grain')
+  if (/biet/.test(s)) return is('beet')
+  if (/tulp|lelie|narcis|bloem|hyacint|dahlia|gladiool|krokus|iris|zantedeschia|pioen|bolgewas|knolgewas/.test(s)) return is('flower')
   if (/appel|peren|peer|fruit|kers|pruim|bes|bessen|druiven|noten|wijn|boomkwekerij|boomgroep|bomen|kwekerij|bos/.test(s)) return is('fruit')
-  if (/ui|kool|wortel|peen|prei|sla|spinazie|boon|bonen|erwt|groente|pompoen|witlof|asperge|aardbei|kruid|knolselderij|courgette|cichorei/.test(s)) return is('groente')
-  if (cat === 'Natuurterrein' || /natuur|heide|riet/.test(s)) return is('natuur')
-  if (cat === 'Braakland' || /braak|rand|onbeteeld/.test(s)) return is('braak')
-  return is('akker')
+  if (/ui|kool|wortel|peen|prei|sla|spinazie|boon|bonen|erwt|groente|pompoen|witlof|asperge|aardbei|kruid|knolselderij|courgette|cichorei/.test(s)) return is('vegetable')
+  if (cat === 'Natuurterrein' || /natuur|heide|riet/.test(s)) return is('nature')
+  if (cat === 'Braakland' || /braak|rand|onbeteeld/.test(s)) return is('fallow')
+  return is('arable')
 }
 
 // geo.js is plain JavaScript; fromRD always answers [lat, lng].

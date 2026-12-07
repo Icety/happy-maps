@@ -1,6 +1,6 @@
 // The model kit of the 3D land: seeded random, geometry helpers, one material and the season palettes.
 // Modelling approach (merged flat-shaded geometry with per-triangle colour jitter, grow-in, sway)
-// comes from Thomas' "Demo Voedseltuin in 3D".
+// comes from Thomas' 3D food garden demo.
 import * as T3 from 'three'
 
 // ---------- seeded random ----------

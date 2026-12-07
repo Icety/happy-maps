@@ -162,7 +162,7 @@ export async function publish(input: PublishInput): Promise<Summary> {
       { name: 'OpenStreetMap churches and windmills', by: 'Overpass API', licence: 'ODbL' },
       { name: 'BRK Bestuurlijke Gebieden, provinces', by: 'Kadaster, via PDOK', licence: 'CC BY 4.0', use: 'only to choose which tiles exist, never drawn' }
     ],
-    licences: [`Percelen ${input.year}: RVO, PDOK`, '© OpenStreetMap contributors', 'OpenMapTiles'],
+    licences: [`Parcels ${input.year}: RVO, PDOK`, '© OpenStreetMap contributors', 'OpenMapTiles'],
     counts: { ...input.counts, tiles: keys.length },
     summary
   }

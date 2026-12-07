@@ -1,11 +1,11 @@
 // One look for the 3D land and the flat map: fresh summer greens, white roads, clear water.
-// Order of the crop colours follows CROPS in geo.js: gras mais aardappel graan biet groente bloem fruit natuur braak akker sloot hout
+// Order of the crop colours follows CROPS in geo.js: grass maize potato grain beet vegetable flower fruit nature fallow arable ditch trees
 export const LOOK = {
   base: '#A8D08A', far: '#ABD28E', water: '#62AEE8',
   crop: ['#B1D693', '#A0CB85', '#A6CE8A', '#D9DDAA', '#AAD08D', '#9DCB8D', '#EACBD2', '#A8D08C', '#A4CD8A', '#D0D7AE', '#BCD69B', '#62AEE8', '#8EC47A'],
   rows: [0, .15, .13, .11, .13, .15, .11, .13, 0, 0, .12, 0, 0], // how dark the crop rows are drawn, 0 = none
-  cover: ['#93C67F', '#EDE4C2', '#CDBDD6', '#A3D0A8', '#A1D08A'], // bos zand heide moeras park
-  built: ['#D6E3C0', '#D5DBCB'], // wonen werk
+  cover: ['#93C67F', '#EDE4C2', '#CDBDD6', '#A3D0A8', '#A1D08A'], // wood sand heath wetland park
+  built: ['#D6E3C0', '#D5DBCB'], // residential industrial
   way: ['#62AEE8', '#62AEE8'], wayW: [70, 34],
   road: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#9AA59A'], roadW: [44, 32, 24, 17, 8], // metres at the far zoom; drawn wide on purpose
   wall: '#FBF6EA', roofs: ['#E27C5E', '#D98C6C', '#CB6F56', '#E9A27F', '#9FAAB0'], shed: '#EEF0EA', shedRoof: '#C9D0CE',

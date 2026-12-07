@@ -1,6 +1,6 @@
 import { PbfWriter } from 'pbf'
 import { describe, expect, it } from 'vitest'
-import { COVER, CROPS, PLACES, ROADS, WAYS, toRD } from '../src/geo.js'
+import { BUILT, COVER, CROPS, PLACES, ROADS, WAYS, toRD } from '../src/geo.js'
 import { brpFields } from '../pipeline/brp'
 import type { Client } from '../pipeline/http'
 import { OPENFREEMAP_TILEJSON, openFreeMapTemplate, osmFeatures, placesOnly } from '../pipeline/osm'
@@ -33,8 +33,9 @@ function fakeClient(answer: Answer): Fake {
 
 type BrpGeometry = { type: 'Polygon', coordinates: number[][][] } | { type: 'MultiPolygon', coordinates: number[][][][] }
 const square = (x: number, y: number): number[][] => [[x + 0.4, y + 0.6], [x + 100.5, y], [x + 100, y + 100], [x, y + 100], [x + 0.4, y + 0.6]]
-const parcel = (id: string, category: string, gewas: string, geometry: BrpGeometry, jaar = 2025) =>
-  ({ type: 'Feature', id, properties: { category, gewas, gewascode: 1, jaar, status: 'Definitief' }, geometry })
+// a feature as the PDOK API sends it: its field names and values are the BRP's own Dutch
+const parcel = (id: string, category: string, crop: string, geometry: BrpGeometry, year = 2025) =>
+  ({ type: 'Feature', id, properties: { category, gewas: crop, gewascode: 1, jaar: year, status: 'Definitief' }, geometry })
 const poly = (x: number, y: number): BrpGeometry => ({ type: 'Polygon', coordinates: [square(x, y)] })
 const page = (features: unknown[], next?: string) =>
   bytes({ type: 'FeatureCollection', features, numberReturned: features.length, links: next ? [{ rel: 'self', href: 'self' }, { rel: 'next', href: next }] : [{ rel: 'self', href: 'self' }] })
@@ -55,7 +56,7 @@ describe('brpFields', () => {
     expect(urls[0]).toContain(encodeURIComponent('http://www.opengis.net/def/crs/EPSG/0/28992'))
     expect(fields.map((f) => f.id)).toEqual(['a', 'b', 'b_1', 'c'])
     expect(fields[0]!.r).toEqual([140000, 450001, 140101, 450000, 140100, 450100, 140000, 450100])
-    expect(fields[3]!.c).toBe(CROPS.indexOf('mais'))
+    expect(fields[3]!.c).toBe(CROPS.indexOf('maize'))
   })
 
   it('fails naming both years when a parcel is from another year', async () => {
@@ -65,18 +66,18 @@ describe('brpFields', () => {
 
   it('maps BRP crops to the crop classes and leaves out ditches, water and non-wood landscape elements', async () => {
     const rows: [string, string, string | null][] = [
-      ['Grasland', 'Grasland, blijvend', 'gras'],
-      ['Bouwland', 'Snijmaïs', 'mais'],
-      ['Bouwland', 'Aardappelen, consumptie', 'aardappel'],
-      ['Bouwland', 'Wintertarwe', 'graan'],
-      ['Bouwland', 'Suikerbieten', 'biet'],
-      ['Bouwland', 'Tulpen, bollen', 'bloem'],
+      ['Grasland', 'Grasland, blijvend', 'grass'],
+      ['Bouwland', 'Snijmaïs', 'maize'],
+      ['Bouwland', 'Aardappelen, consumptie', 'potato'],
+      ['Bouwland', 'Wintertarwe', 'grain'],
+      ['Bouwland', 'Suikerbieten', 'beet'],
+      ['Bouwland', 'Tulpen, bollen', 'flower'],
       ['Bouwland', 'Appels', 'fruit'],
-      ['Bouwland', 'Uien, zaai', 'groente'],
-      ['Natuurterrein', 'Natuurterrein (met regulier beheer)', 'natuur'],
-      ['Braakland', 'Braak, zwarte', 'braak'],
-      ['Bouwland', 'Luzerne', 'akker'],
-      ['Landschapselement', 'Houtwal en houtsingel', 'hout'],
+      ['Bouwland', 'Uien, zaai', 'vegetable'],
+      ['Natuurterrein', 'Natuurterrein (met regulier beheer)', 'nature'],
+      ['Braakland', 'Braak, zwarte', 'fallow'],
+      ['Bouwland', 'Luzerne', 'arable'],
+      ['Landschapselement', 'Houtwal en houtsingel', 'trees'],
       ['Landschapselement', 'Sloot', null],
       ['Landschapselement', 'Poel en klein historisch water', null],
       ['Landschapselement', 'Natuurvriendelijke oever', null],
@@ -226,14 +227,14 @@ describe('osmFeatures', () => {
 
     const osm = await osmFeatures(client, NEAR_CENTRE, TEMPLATE)
 
-    const names = { cover: COVER, built: ['wonen', 'werk'], water: ['water'], ways: WAYS, roads: ROADS }
+    const names = { cover: COVER, built: BUILT, water: ['water'], ways: WAYS, roads: ROADS }
     const got = [...osm.polys.map((p) => `${p.layer}:${names[p.layer][p.c]}`), ...osm.lines.map((l) => `${l.layer}:${names[l.layer][l.c]}`)].sort()
     expect(got).toEqual([
-      'built:werk', 'built:wonen',
-      'cover:bos', 'cover:heide', 'cover:moeras', 'cover:park', 'cover:zand',
-      'roads:hoofdweg', 'roads:lokaal', 'roads:snelweg', 'roads:snelweg', 'roads:spoor', 'roads:weg',
+      'built:industrial', 'built:residential',
+      'cover:heath', 'cover:park', 'cover:sand', 'cover:wetland', 'cover:wood',
+      'roads:motorway', 'roads:motorway', 'roads:primary', 'roads:rail', 'roads:secondary', 'roads:tertiary',
       'water:water',
-      'ways:kanaal', 'ways:rivier'
+      'ways:canal', 'ways:river'
     ].sort())
     expect(osm.polys.find((p) => p.layer === 'water')!.r).toHaveLength(2)
     const [buffered, inside] = osm.lines.filter((l) => l.layer === 'roads' && l.c === 0).map((l) => length(l.p))

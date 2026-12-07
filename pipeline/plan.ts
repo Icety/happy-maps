@@ -19,7 +19,7 @@ const BLOCK_TILES = 10 // 50 km
 
 type Position = number[]
 type Geometry = { type: 'Polygon', coordinates: Position[][] } | { type: 'MultiPolygon', coordinates: Position[][][] }
-type Feature = { properties: { naam?: string }, geometry: Geometry }
+type Feature = { properties: { naam?: string }, geometry: Geometry } // naam: the name field as PDOK sends it
 
 // GeoJSON repeats the first point at the end; a Ring does not.
 function toRing(positions: Position[]): Ring {
@@ -36,7 +36,7 @@ export async function provinces(client: Client): Promise<Province[]> {
   if (!features.length) throw new Error(`PDOK gave no province polygons: ${PROVINCES_URL}`)
   return features.map((f) => {
     const name = f.properties.naam
-    if (!name) throw new Error('PDOK gave a province without a naam')
+    if (!name) throw new Error('PDOK gave a province without a name (field naam)')
     const polygons = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
     return { name, rings: polygons.flat().map(toRing).filter(r => r.length >= 6) }
   })

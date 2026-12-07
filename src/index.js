@@ -126,20 +126,21 @@ export async function mountMap(box, opts) {
 
   let markers = [], start = null, area = null, view = null, next = null, mode = 'flat', byHand = false, selected = null, hovered = null, dead = false, guard = 0, compact = !!opts.compact
   const startEl = el('span', 'hm-start'); over.append(startEl)
-  const marks = new Map(), towns = new Map()
+  const marks = new Map(), towns = new Map(), placed = new Map() // placed: where each marker stood in the last layout, ['label', below, shift] or ['dot', dx, dy]
   // nearest first: the marker's rank, else its distance from the start. Markers ranked above maxRank are left out of the first view on narrow screens.
   const rank = (f) => f.rank ?? Math.hypot(f.x - start.x, f.y - start.y), maxRank = opts.maxRank ?? Infinity
 
   const setMarkerList = (list) => {
     markers = (list || []).map((f) => { const [x, y] = toRD(+f.lat, +f.lng); known.set(f.id, [x, y]); return { ...f, x, y } }).filter((f) => !f.hidden)
     const ids = new Set(markers.map((f) => f.id))
-    for (const [id, m] of marks) if (!ids.has(id)) { m.remove(); marks.delete(id) }
+    for (const [id, m] of marks) if (!ids.has(id)) { m.remove(); marks.delete(id); placed.delete(id) }
     for (const f of markers) {
       let m = marks.get(f.id)
       if (!m) {
         m = el('button', 'hm-marker'); m.type = 'button'; m.tabIndex = -1; m.append(el('span', 'hm-pill'), el('i', 'hm-dot'))
         m.addEventListener('click', () => { if (performance.now() > skipClick) pick(f.id === selected ? null : f.id) })
-        m.addEventListener('pointerenter', () => hoverPick(f.id)); m.addEventListener('pointerleave', () => hoverPick(null))
+        // a dot the pointer finds turns into a label somewhere else; the marker keeps the dot's spot (is-held) until the pointer leaves, else leave and enter take turns every frame
+        m.addEventListener('pointerenter', () => { m.classList.toggle('is-held', !m.classList.contains('is-label')); hoverPick(f.id) }); m.addEventListener('pointerleave', () => { m.classList.remove('is-held'); hoverPick(null) })
         over.append(m); marks.set(f.id, m)
       }
       m.classList.toggle('is-highlight', !!f.highlight)
@@ -239,7 +240,7 @@ export async function mountMap(box, opts) {
     const s = view.project(cx, cy, cd < 700 ? view.markTop() : 0)
     // markers in view. The ones that must be seen come first: chosen, under the pointer, the three nearest and every highlighted one.
     const lift = view.lift(), max = compact ? 3 : MAX_LABELS, seen = [], named = []
-    for (const f of markers) { const m = marks.get(f.id), p = view.project(f.x, f.y, 0); if (!p || p[0] < 8 || p[0] > w - 8 || p[1] < 8 || p[1] > h - 8) m.hidden = true; else seen.push([f, p, m]) }
+    for (const f of markers) { const m = marks.get(f.id), p = view.project(f.x, f.y, 0); if (!p || p[0] < 8 || p[0] > w - 8 || p[1] < 8 || p[1] > h - 8) { m.hidden = true; placed.delete(f.id) } else seen.push([f, p, m]) }
     seen.sort((a, b) => (b[0].id === selected) - (a[0].id === selected) || (b[0].id === hovered) - (a[0].id === hovered) || rank(a[0]) - rank(b[0]))
     const near = new Set(seen.slice().sort((a, b) => rank(a[0]) - rank(b[0])).slice(0, compact ? 1 : 3).map((e) => e[0].id))
     const must = (f) => f.id === selected || f.id === hovered || near.has(f.id) || (f.highlight && !compact)
@@ -253,22 +254,26 @@ export async function mountMap(box, opts) {
       const side = pw / 2 - 16
       // markers that stand in a stack: only the nearest gets a label, so it is clear which label belongs to which marker
       const stacked = !key && !f.highlight && named.some((q) => Math.abs(q[0] - p[0]) < 66 && Math.abs(q[1] - p[1]) < 60)
-      if (!stacked && (first || key || labels < max)) for (const [dn, dx] of first || key ? [[false, 0], [true, 0], [false, -side], [false, side], [true, -side], [true, side]] : [[false, 0]]) {
+      // the marker under the pointer keeps the spot its label had while that still fits; pointing at it puts it first in line, and a label that jumped away from the pointer would lose it again
+      const was = f.id === hovered && placed.get(f.id), wasLabel = was && was[0] === 'label' && [was[1], was[2]], wasDot = was && was[0] === 'dot' && [was[1], was[2]]
+      if (!stacked && (first || key || labels < max)) for (const [dn, dx] of first || key ? [...(wasLabel ? [wasLabel] : []), [false, 0], [true, 0], [false, -side], [false, side], [true, -side], [true, side]] : [[false, 0]]) {
         const c = dn ? [p[0] + dx - pw / 2, p[1] + lift + 2, p[0] + dx + pw / 2, p[1] + lift + 44] : [p[0] + dx - pw / 2, p[1] - lift - 44, p[0] + dx + pw / 2, p[1] - lift - 2]
         if (c[0] > 10 && c[2] < w - 10 && c[1] > 10 && c[3] < h - 6 && !hit(c, 2)) { r = c; below = dn; sx = dx; break }
       }
       m.style.setProperty('--sx', `${sx.toFixed(1)}px`)
       m.hidden = false; m.classList.toggle('is-label', !!r); m.classList.toggle('is-below', below); m.classList.toggle('is-on', f.id === selected); m.classList.toggle('is-hover', f.id === hovered)
       m.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; m.style.setProperty('--lift', `${lift}px`)
+      if (r) placed.set(f.id, ['label', below, sx]); else placed.delete(f.id)
       if (r) { taken.push(r); labels++; named.push(p); if (first) plates.push([p[0] - lift * 1.3, p[1] - lift, p[0] + lift * 1.3, p[1] + lift]); return }
       if (compact) { m.hidden = true; return }
       // no label: a dot at the edge of the plate, wherever it is free, so every marker keeps something to click
       let d = null
       const spots = [[0, -lift], [0, lift], [-lift * 1.3, 0], [lift * 1.3, 0], [0, 0], [-lift, -lift * .8], [lift, -lift * .8], [-lift, lift * .8], [lift, lift * .8]]
+      if (wasDot) spots.unshift(wasDot) // a dot under the pointer stays where the pointer found it while that is still free
       // first a spot that is free of everything; under the page's card a spot that at least keeps off labels and other dots
       for (const from of [0, fixed]) { for (const [dx, dy] of spots) { const c = [p[0] + dx - 8, p[1] + dy - 8, p[0] + dx + 8, p[1] + dy + 8]; if (c[0] > 2 && c[2] < w - 2 && c[1] > 2 && c[3] < h - 2 && !taken.some((t, i) => i >= from && c[0] < t[2] && c[2] > t[0] && c[1] < t[3] && c[3] > t[1])) { d = [dx, dy, c]; break } } if (d) break }
       if (!d) { m.hidden = true; return } // no spot at all: the marker can still be chosen from the page and, in 3D, clicked on the land
-      m.style.setProperty('--dx', `${d[0].toFixed(1)}px`); m.style.setProperty('--dy', `${d[1].toFixed(1)}px`); taken.push(d[2])
+      m.style.setProperty('--dx', `${d[0].toFixed(1)}px`); m.style.setProperty('--dy', `${d[1].toFixed(1)}px`); taken.push(d[2]); placed.set(f.id, ['dot', d[0], d[1]])
     }
     for (const e of seen) if (must(e[0])) put(e, true)
     // the start gives way to those: above its pin, else under it, else only the pin
