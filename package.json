@@ -1,6 +1,6 @@
 {
   "name": "happy-maps",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A small, friendly 3D and flat map of the Netherlands: fields, towns, woods, churches and mills, from tiny vector tiles you cut yourself.",
   "license": "MIT",
   "type": "module",
@@ -27,7 +27,7 @@
     "./pipeline": "./pipeline/index.ts"
   },
   "bin": {
-    "happy-maps": "./bin/happy-maps.ts"
+    "happy-maps": "bin/happy-maps.ts"
   },
   "files": [
     "src",
