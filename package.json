@@ -1,9 +1,12 @@
 {
   "name": "happy-maps",
-  "version": "0.1.1",
-  "description": "A small, friendly 3D and flat map of the Netherlands: fields, towns, woods, churches and mills, from tiny vector tiles you cut yourself.",
+  "version": "0.2.0",
+  "description": "A small, friendly 3D and flat map of the Netherlands: fields, towns, woods, churches and mills, from tiny vector tiles you download or cut yourself.",
   "license": "MIT",
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Icety/happy-maps.git"
@@ -27,7 +30,7 @@
     "./pipeline": "./pipeline/index.ts"
   },
   "bin": {
-    "happy-maps": "bin/happy-maps.ts"
+    "happy-maps": "bin/happy-maps.js"
   },
   "files": [
     "src",
@@ -57,8 +60,5 @@
     "three": "0.187.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
-  },
-  "engines": {
-    "bun": ">=1.4"
   }
 }

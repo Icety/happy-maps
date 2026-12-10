@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.2.0 (unreleased)
+
+- `happy-maps fetch [region] [--cut id] [--out dir]` downloads a ready-made cut instead of
+  cutting one: the whole Netherlands in 19 MB. The cuts are listed in `tiles/catalog.json`
+  (read from GitHub, with a copy in the package as a fallback) and hosted as archives on GitHub
+  releases; the sha256 is checked before anything is unpacked. The tiles are not in the npm package.
+- The README starts with `bunx happy-maps fetch nl --out public/tiles`; `cut` is now "build your own".
+- Published from GitHub Actions with npm trusted publishing, with provenance.
+- `npx happy-maps` without Bun prints how to get Bun instead of a shebang error. The `happy-maps`
+  command is now `bin/happy-maps.js`.
+- `package.json`: `"sideEffects": ["*.css"]`, so bundlers can tree-shake the viewer; no `engines`
+  field any more, since only the command line tool needs Bun 1.4+.
+- Install from npm (`bun add happy-maps three`) instead of from GitHub.
+
+## 0.1.1 (2026-12-08)
+
+- First release on npm.
+- The `bin` path without `./`, so npm keeps the `happy-maps` command.
+
+## 0.1.0 (2026-12-07, tagged on GitHub, not published to npm)
+
+- First release: the 3D and flat viewer (three.js loaded only for 3D), markers with little
+  models, the `happy-maps cut` tile pipeline for the Netherlands, and the demo on GitHub Pages.
+- Translations as files: `src/locales/en.json` and `nl.json`, exported as `happy-maps/locales/*.json`.
