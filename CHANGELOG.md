@@ -13,6 +13,9 @@
 - `package.json`: `"sideEffects": ["*.css"]`, so bundlers can tree-shake the viewer; no `engines`
   field any more, since only the command line tool needs Bun 1.4+.
 - Install from npm (`bun add happy-maps three`) instead of from GitHub.
+- The start label (the place name next to the start pin) no longer collapses to the bare pin on
+  phones when marker labels take its spots: it may move the must-show markers' labels, but only if
+  every one of them keeps its label, and it can now also sit left or right of the pin near the edge.
 
 ## 0.1.1 (2026-12-08)
 
