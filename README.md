@@ -30,7 +30,8 @@ pnpm add happy-maps three
 `three` (0.187 or newer) is a peer dependency. The viewer is plain ES modules and works in any
 bundler (Vite, Bun, esbuild, webpack); it does not need Bun. Only the command line tool,
 `happy-maps fetch` and `happy-maps cut`, needs [Bun](https://bun.sh) 1.4+. `npx happy-maps` works
-too, but still runs on Bun, so Bun has to be installed; without it the command says so.
+too, but still runs on Bun, so Bun has to be installed; without it the command says so. With
+only Bun and no Node installed, run it as `bunx happy-maps`.
 
 ## Show a map
 

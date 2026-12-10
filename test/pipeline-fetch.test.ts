@@ -80,6 +80,14 @@ describe('happy-maps fetch', () => {
     expect(await readdir(out).catch(() => [])).toEqual([])
   })
 
+  it('refuses a catalog cut id that would write outside --out', async () => {
+    const catalog = serveCatalog('escape', '../escape', [entry('../escape', sha256(archive))])
+    const out = join(root, 'out-escape')
+
+    await expect(fetchTiles({ region: 'nl', out, catalog, log: quiet })).rejects.toThrow(/must be letters, digits and dashes/)
+    expect(await readdir(root)).not.toContain('escape')
+  })
+
   it.each([
     { region: 'be', cut: undefined, error: /no tiles for region "be" .*; there are: nl$/ },
     { region: 'nl', cut: 'brp2023-gone', error: /no cut "brp2023-gone" for nl .*; there are: brp2025-test \(latest\)$/ }

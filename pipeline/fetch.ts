@@ -5,6 +5,7 @@ import { join, relative, sep } from 'node:path'
 import { promisify } from 'node:util'
 import bundled from '../tiles/catalog.json'
 import { USER_AGENT } from './http'
+import { checkCutId } from './publish'
 
 // happy-maps fetch: download a ready-made cut instead of cutting one. The catalog
 // (tiles/catalog.json, read from GitHub so new cuts need no package release) lists per
@@ -79,6 +80,8 @@ function pickCut(catalog: Catalog, region: string, cut: string | undefined, sour
   const id = cut ?? entry.latest
   const found = entry.cuts.find(c => c.id === id)
   if (!found) throw new Error(`no cut "${id}" for ${region} in ${source}; there are: ${entry.cuts.map(c => c.id === entry.latest ? `${c.id} (latest)` : c.id).join(', ')}`)
+  // The id becomes a folder name under --out: a catalog must not steer files elsewhere.
+  checkCutId(found.id)
   return found
 }
 
