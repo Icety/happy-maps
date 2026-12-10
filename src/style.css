@@ -30,6 +30,14 @@
 .hm-start.is-below { translate: calc(-50% + var(--sx, 0px)) 12px; }
 .hm-start.is-below::before { top: auto; bottom: 100%; margin: 0 0 -1px -7px; border-top: 0; border-bottom: 8px solid var(--hm-ink, #13251B); }
 .hm-start.is-below::after { top: -12px; }
+/* beside the pin, where the edge of the map leaves no room above or under it */
+.hm-start.is-right { translate: 14px -50%; }
+.hm-start.is-left { translate: calc(-100% - 14px) -50%; }
+.hm-start.is-right::before, .hm-start.is-left::before { top: 50%; border: 7px solid transparent; }
+.hm-start.is-right::before { left: auto; right: 100%; margin: -7px -1px 0 0; border-right: 8px solid var(--hm-ink, #13251B); border-left: 0; }
+.hm-start.is-left::before { left: 100%; margin: -7px 0 0 -1px; border-left: 8px solid var(--hm-ink, #13251B); border-right: 0; }
+.hm-start.is-right::after { left: -14px; top: 50%; }
+.hm-start.is-left::after { left: calc(100% + 14px); top: 50%; }
 .hm-start.is-pin { translate: -50% -50%; padding: 0; font-size: 0; background: none; }
 .hm-start.is-pin::before { display: none; }
 .hm-start.is-pin::after { top: 50%; }

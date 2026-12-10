@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { covers, en, mountMap, nl } from '../src/index.js'
-import type { HappyMap, MapOptions, MapStrings, TileIndex } from '../src/index.js'
+import type { HappyMap, MapOptions, MapStart, MapStrings, Marker, TileIndex } from '../src/index.js'
 import { TILE, fromRD, toRD } from '../src/geo.js'
 import national from '../demo/tiles/brp2025-20261205/index.json'
 
@@ -120,6 +120,40 @@ describe('tiles', () => {
       return !covers(index, lat, lng)
     })
     expect(outside).toEqual([])
+  })
+})
+
+describe('start label', () => {
+  // The start shows its place name, else the visitor cannot tell where the search started, but never at the cost of the label
+  // of a marker that must be seen (in the phone strip: the nearest), which is the way to that farm. happy-dom lays nothing out,
+  // so the map gets the size of a phone (the strip is 190 px high, the open map 824) and the controls and credit take no room.
+  it('shows the place name where there is room, without taking the label of the nearest marker', async () => {
+    const leeuwarden = { lat: 53.2012, lng: 5.7999, label: 'Leeuwarden' }
+    const middelburg = { lat: 51.4988, lng: 3.6136, label: 'Middelburg' }
+    // a marker east and north of the start, in km
+    const at = (start: MapStart, east: number, north: number, highlight = false): Marker => ({
+      id: `${east},${north}`, name: 'Example garden', kind: 'self-harvest', badge: `${Math.round(Math.hypot(east, north) * 4)} min`,
+      rank: Math.hypot(east, north), highlight, lat: start.lat + north / 110.6, lng: start.lng + east / 110.6 / Math.cos(start.lat * Math.PI / 180)
+    })
+    const rows: [string, MapStart, Marker[], number, boolean, string, string[]][] = [
+      ['strip, nearest marker 150 m away: the start takes a spot and the marker moves', leeuwarden, [at(leeuwarden, 0.13, 0.11)], 190, true, 'name', ['label']],
+      ['strip, no spot for both: the nearest marker keeps its label, the start only its pin', middelburg, [at(middelburg, 1.1, 0.9), at(middelburg, 2.6, -1.8, true)], 190, true, 'pin', ['label', 'label']],
+      ['open map, the start 11 px from the edge: the name stands beside the pin', leeuwarden, [at(leeuwarden, 2.6, -1.8)], 824, false, 'name', ['label']]
+    ]
+    let height = 0
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return this.closest('.hm-ui, .hm-credit') ? new DOMRect(0, 0, 0, 0) : new DOMRect(0, 0, 358, height)
+    })
+    const seen: [string, string, string[]][] = []
+    for (const [name, start, markers, h, compact] of rows) {
+      height = h
+      const { box } = await mount({ start, markers, compact, maxRank: 30 })
+      const startLabel = box.querySelector<HTMLElement>('.hm-start')
+      await vi.waitFor(() => expect(startLabel?.style.transform).toMatch(/^translate/))
+      const kinds = [...box.querySelectorAll<HTMLElement>('.hm-marker')].map((m) => (m.hidden ? 'hidden' : m.classList.contains('is-label') ? 'label' : 'dot'))
+      seen.push([name, startLabel?.classList.contains('is-pin') ? 'pin' : 'name', kinds])
+    }
+    expect(seen).toEqual(rows.map(([name, , , , , label, kinds]) => [name, label, kinds]))
   })
 })
 

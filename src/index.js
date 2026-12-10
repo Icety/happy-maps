@@ -255,18 +255,30 @@ export async function mountMap(box, opts) {
       if (!d) { m.hidden = true; return } // no spot at all: the marker can still be chosen from the page and, in 3D, clicked on the land
       m.style.setProperty('--dx', `${d[0].toFixed(1)}px`); m.style.setProperty('--dy', `${d[1].toFixed(1)}px`); taken.push(d[2]); placed.set(f.id, ['dot', d[0], d[1]])
     }
-    for (const e of seen) if (must(e[0])) put(e, true)
-    // the start gives way to those: above its pin, else under it, else only the pin
+    // what a second try of the markers below must start from: their spots of the last layout and their dot offsets
+    const firsts = seen.filter((e) => must(e[0])), before = new Map(placed), offsets = firsts.map(([, , m]) => [m.style.getPropertyValue('--dx'), m.style.getPropertyValue('--dy')])
+    for (const e of firsts) put(e, true)
+    // the start gives way to those: above its pin, else under it, else beside it (near the edge of the map). When they leave it
+    // no spot, it takes one clear of the page's things (off the markers' plates where it can) and those markers go again around
+    // it, but only where none of them loses its label or dot; else only the pin
     if (s && s[0] > 0 && s[0] < w && s[1] > 0 && s[1] < h) {
-      const sw = start.label.length * (compact ? 9 : 10.5) + 30, free = (r) => !hit(r, 2) && !plates.some((t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])
+      const sw = start.label.length * (compact ? 9 : 10.5) + 30, over = (r, t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]
       const side = sw / 2 - 18, pin = [s[0] - 9, s[1] - 9, s[0] + 9, s[1] + 9]
-      let got = null
-      for (const [dn, dx] of [[false, 0], [true, 0], [false, -side], [false, side], [true, -side], [true, side]]) {
-        const c = dn ? [s[0] + dx - sw / 2, s[1] + 10, s[0] + dx + sw / 2, s[1] + 46] : [s[0] + dx - sw / 2, s[1] - 46, s[0] + dx + sw / 2, s[1] - 10]
-        if (c[0] > 6 && c[2] < w - 6 && c[1] > 6 && c[3] < h - 6 && free(c)) { got = [dn, dx, c]; break }
+      const rects = { above: (dx) => [s[0] + dx - sw / 2, s[1] - 46, s[0] + dx + sw / 2, s[1] - 10], below: (dx) => [s[0] + dx - sw / 2, s[1] + 10, s[0] + dx + sw / 2, s[1] + 46], right: () => [s[0] + 14, s[1] - 18, s[0] + 14 + sw, s[1] + 18], left: () => [s[0] - 14 - sw, s[1] - 18, s[0] - 14, s[1] + 18] }
+      const spots = (free) => [['above', 0], ['below', 0], ['above', -side], ['above', side], ['below', -side], ['below', side], ['right', 0], ['left', 0]]
+        .map(([at, dx]) => [at, dx, rects[at](dx)]).filter(([, , c]) => c[0] > 6 && c[2] < w - 6 && c[1] > 6 && c[3] < h - 6 && free(c))
+      const offPlates = (r) => !plates.some((t) => over(r, t)), offFixed = (r) => !taken.some((t, i) => i < fixed && over(r, [t[0] - 2, t[1] - 2, t[2] + 2, t[3] + 2]))
+      const grade = () => firsts.map((e) => ({ label: 2, dot: 1 })[placed.get(e[0].id)?.[0]] ?? 0)
+      const redo = (c) => { taken.length = fixed; plates.length = 0; named.length = 0; labels = 0; placed.clear(); for (const [k, v] of before) placed.set(k, v); firsts.forEach(([, , m], i) => { m.style.setProperty('--dx', offsets[i][0]); m.style.setProperty('--dy', offsets[i][1]) }); if (c) taken.push(c[2]); for (const e of firsts) put(e, true) }
+      let got = spots((r) => !hit(r, 2) && offPlates(r))[0] ?? null, led = false
+      if (!got) {
+        const had = grade(), tries = [...spots((r) => offFixed(r) && offPlates(r)), ...spots((r) => offFixed(r) && !offPlates(r))]
+        got = tries.find((c) => { redo(c); return grade().every((g, i) => g >= had[i]) }) ?? null
+        led = !!got; if (tries.length && !got) redo(null)
       }
-      startEl.hidden = false; startEl.classList.toggle('is-below', !!got && got[0]); startEl.classList.toggle('is-pin', !got); startEl.style.setProperty('--sx', `${got ? got[1].toFixed(1) : 0}px`)
-      startEl.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`; if (got) taken.push(got[2]); taken.push(pin)
+      const at = got?.[0]
+      startEl.hidden = false; startEl.classList.toggle('is-below', at === 'below'); startEl.classList.toggle('is-right', at === 'right'); startEl.classList.toggle('is-left', at === 'left'); startEl.classList.toggle('is-pin', !got); startEl.style.setProperty('--sx', `${got ? got[1].toFixed(1) : 0}px`)
+      startEl.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`; if (got && !led) taken.push(got[2]); taken.push(pin)
     } else startEl.hidden = true
     for (const e of seen) if (!must(e[0])) put(e, false)
     // town names: only where nothing else is, never on a marker
