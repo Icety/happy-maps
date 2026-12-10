@@ -2,9 +2,11 @@ name: publish
 # Publishes happy-maps to npm when a version tag (v0.2.0, ...) is pushed. npm trusted
 # publishing (OIDC): no token, no OTP. The trusted publisher is set up on npmjs.com for
 # Icety/happy-maps with workflow file publish.yml. Provenance is added by npm itself.
+# Started by hand (workflow_dispatch) it is a dry run: every check, then npm pack, no publish.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
   id-token: write
@@ -26,6 +28,7 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
       - name: tag matches package.json
+        if: github.event_name == 'push'
         run: |
           version="$(node -p "require('./package.json').version")"
           if [ "$GITHUB_REF_NAME" != "v$version" ]; then
@@ -39,4 +42,18 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run test
-      - run: npm publish --provenance --access public
+      # The real download of the latest nl cut, unpacked by GNU tar, as a user would run it.
+      - name: happy-maps fetch nl works
+        run: |
+          out="$(mktemp -d)"
+          node bin/happy-maps.js fetch nl --out "$out"
+          cut="$(node -p "require('./tiles/catalog.json').regions.nl.latest")"
+          want="$(node -p "require('./tiles/catalog.json').regions.nl.cuts.find(c => c.id === '$cut').tiles")"
+          got="$(find "$out/$cut" -maxdepth 1 -name '*.owt' | wc -l)"
+          test -f "$out/$cut/index.json" || { echo "::error::no index.json in $out/$cut"; exit 1; }
+          [ "$got" -eq "$want" ] || { echo "::error::$got .owt files, the catalog says $want"; exit 1; }
+          echo "fetched $cut: index.json and $got tiles"
+      - if: github.event_name == 'push'
+        run: npm publish --provenance --access public
+      - if: github.event_name != 'push'
+        run: npm pack --dry-run
