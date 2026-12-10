@@ -151,6 +151,10 @@ bun run typecheck
 bun run demo        # build and serve the demo on http://localhost:4350/happy-maps/
 ```
 
+A release is a version bump in `package.json`, a `CHANGELOG.md` entry and a pushed `v<version>`
+tag. The [publish workflow](.github/workflows/publish.yml) then tests and publishes to npm through
+trusted publishing, with provenance.
+
 ## License
 
 Code: [MIT](LICENSE). Tile data: see [DATA.md](DATA.md).
