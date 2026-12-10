@@ -1,5 +1,7 @@
 # happy-maps
 
+[![npm](https://img.shields.io/npm/v/happy-maps)](https://www.npmjs.com/package/happy-maps)
+
 A small, friendly map of the Netherlands, in 3D or flat. Fields from the national
 crop register, towns full of little houses, woods, water, roads, churches and
 windmills. The whole country fits in 18 MB of tiles, about 10 KB per 5 x 5 km.
@@ -19,7 +21,9 @@ windmills. The whole country fits in 18 MB of tiles, about 10 KB per 5 x 5 km.
 ## Install
 
 ```sh
-bun add github:Icety/happy-maps three
+bun add happy-maps three
+npm install happy-maps three
+pnpm add happy-maps three
 ```
 
 `three` (0.187 or newer) is a peer dependency. The viewer is plain ES modules for any bundler
