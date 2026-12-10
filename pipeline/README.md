@@ -7,6 +7,8 @@ roads, rail, place names, churches and windmills. The format is documented in
 
 Requires [Bun](https://bun.sh) 1.4 or newer.
 
+To download a ready-made cut instead, use `happy-maps fetch nl`; see [tiles/README.md](../tiles/README.md).
+
 ```sh
 happy-maps cut nl                                   # the whole country
 happy-maps cut utrecht                              # one province (case and accents free: "noord holland", fryslan)

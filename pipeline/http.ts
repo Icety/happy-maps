@@ -43,7 +43,7 @@ export const DEFAULT_HOSTS: Record<string, HostPolicy> = {
 }
 
 const UNKNOWN_HOST: HostPolicy = { pauseMs: 1000, timeoutMs: 90_000 }
-const USER_AGENT = `happy-maps/${pkg.version} (+https://github.com/Icety/happy-maps)`
+export const USER_AGENT = `happy-maps/${pkg.version} (+https://github.com/Icety/happy-maps)`
 const TRIES = 5
 const BACKOFF_MS = 2000
 const EMPTY = new Uint8Array()

@@ -14,8 +14,9 @@ windmills. The whole country fits in 18 MB of tiles, about 10 KB per 5 x 5 km.
   slow networks, "reduce motion" and devices without WebGL get the flat map.
 - **Markers with little models** (a vegetable garden, an orchard, a food forest...), labels that
   stay out of each other's way, a start point, select and hover.
-- **Your own tiles.** `happy-maps cut nl` builds the whole country from open data in about half an
-  hour, politely and resumably, and you host the files wherever you like.
+- **Tiles ready to download, or cut your own.** `happy-maps fetch nl` downloads the whole country
+  (19 MB); `happy-maps cut nl` builds it from open data in about half an hour, politely and
+  resumably. You host the files wherever you like.
 - **Netherlands only**, on the Dutch RD grid (EPSG:28992). Other countries may come later.
 
 ## Install
@@ -31,10 +32,22 @@ pnpm add happy-maps three
 
 ## Show a map
 
+First get the tiles of the whole country into your public folder (19 MB, once):
+
+```sh
+bunx happy-maps fetch nl --out public/tiles
+```
+
+This downloads the latest cut, `brp2025-20261205` today, checks its sha256, unpacks it into
+`public/tiles/brp2025-20261205/` and prints the lines to use below. `--cut <id>` picks another cut
+from [tiles/catalog.json](tiles/catalog.json). The tiles are not in the npm package.
+
+Then mount the map:
+
 ```ts
 import { covers, mountMap, nl } from 'happy-maps'
 import 'happy-maps/style.css'
-import index from './tiles/brp2025-20261205/index.json'
+import index from '../public/tiles/brp2025-20261205/index.json'
 
 const tiles = { url: '/tiles/brp2025-20261205/', index }
 const start = { lat: 52.0907, lng: 5.1214, label: 'Utrecht' }
@@ -124,7 +137,10 @@ is welcome. `credit` and `creditShort` are HTML; keep their links.
 All classes start with `hm-`. Set `--hm-ink`, `--hm-select` and `--hm-highlight` on a parent
 to match your colours. The map inherits your font.
 
-## Cut tiles
+## Build your own tiles
+
+Instead of fetching a ready-made cut, you can cut one yourself: a single province, or the whole
+country on today's OpenStreetMap.
 
 ```sh
 bunx happy-maps cut nl --out public/tiles          # the whole country: 29 min and 5.8 GB of downloads from cold (Dec 2026)

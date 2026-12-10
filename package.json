@@ -33,6 +33,7 @@
     "src",
     "pipeline",
     "bin",
+    "tiles/catalog.json",
     "README.md",
     "LICENSE",
     "DATA.md"

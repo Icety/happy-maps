@@ -11,5 +11,5 @@
     "resolveJsonModule": true,
     "types": ["bun"]
   },
-  "include": ["pipeline", "bin", "test", "demo", "src/index.d.ts"]
+  "include": ["pipeline", "bin", "scripts", "test", "demo", "src/index.d.ts"]
 }
