@@ -1,8 +1,10 @@
 name: publish
-# Publishes happy-maps to npm when a version tag (v0.2.0, ...) is pushed. npm trusted
+# Stages a release of happy-maps on npm when a version tag (v0.2.0, ...) is pushed. npm trusted
 # publishing (OIDC): no token, no OTP. The trusted publisher is set up on npmjs.com for
-# Icety/happy-maps with workflow file publish.yml. Provenance is added by npm itself.
-# Started by hand (workflow_dispatch) it is a dry run: every check, then npm pack, no publish.
+# Icety/happy-maps with workflow file publish.yml, stage only ("Allow npm publish" off), so
+# the version stays hidden until a maintainer approves it with 2FA:
+#   npm stage list happy-maps && npm stage approve <stage-id>   (or on npmjs.com)
+# Started by hand (workflow_dispatch) it is a dry run: every check, then npm pack, no stage.
 on:
   push:
     tags: ['v*']
@@ -21,7 +23,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
-      # Trusted publishing needs npm 11.5.1+ and Node 22.14+.
+      # Trusted publishing needs Node 22.14+; npm stage needs npm 11.15.0+.
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -35,10 +37,11 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not match package.json version $version"
             exit 1
           fi
-      - name: npm is new enough for trusted publishing
+      - name: npm is new enough for staged publishing
         run: |
+          npm install -g npm@11
           npm --version
-          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); if (a*1e6+b*1e3+c < 11005001) { console.error('npm ' + process.argv[1] + ' is older than 11.5.1'); process.exit(1) }" "$(npm --version)"
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); if (a*1e6+b*1e3+c < 11015000) { console.error('npm ' + process.argv[1] + ' is older than 11.15.0'); process.exit(1) }" "$(npm --version)"
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run test
@@ -54,6 +57,6 @@ jobs:
           [ "$got" -eq "$want" ] || { echo "::error::$got .owt files, the catalog says $want"; exit 1; }
           echo "fetched $cut: index.json and $got tiles"
       - if: github.event_name == 'push'
-        run: npm publish --provenance --access public
+        run: npm stage publish --provenance --access public
       - if: github.event_name != 'push'
         run: npm pack --dry-run

@@ -171,8 +171,9 @@ bun run demo        # build and serve the demo on http://localhost:4350/happy-ma
 ```
 
 A release is a version bump in `package.json`, a `CHANGELOG.md` entry and a pushed `v<version>`
-tag. The [publish workflow](.github/workflows/publish.yml) then tests and publishes to npm through
-trusted publishing, with provenance.
+tag. The [publish workflow](.github/workflows/publish.yml) then tests and stages the release on npm
+through trusted publishing, with provenance. It goes public once a maintainer approves it with 2FA
+(`npm stage list happy-maps`, then `npm stage approve <stage-id>`, npm 11.15+, or on npmjs.com).
 
 ## License
 

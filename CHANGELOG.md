@@ -7,7 +7,7 @@
   (read from GitHub, with a copy in the package as a fallback) and hosted as archives on GitHub
   releases; the sha256 is checked before anything is unpacked. The tiles are not in the npm package.
 - The README starts with `bunx happy-maps fetch nl --out public/tiles`; `cut` is now "build your own".
-- Published from GitHub Actions with npm trusted publishing, with provenance.
+- Staged from GitHub Actions with npm trusted publishing and provenance, approved by a maintainer with 2FA.
 - `npx happy-maps` without Bun prints how to get Bun instead of a shebang error. The `happy-maps`
   command is now `bin/happy-maps.js`.
 - `package.json`: `"sideEffects": ["*.css"]`, so bundlers can tree-shake the viewer; no `engines`
