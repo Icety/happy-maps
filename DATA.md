@@ -7,7 +7,7 @@ The code of happy-maps is MIT. The tiles it cuts are built from these sources.
 | Fields (crop parcels) | BRP Gewaspercelen, RVO, through [PDOK](https://www.pdok.nl/) | CC0 | "Parcels 2025: RVO, PDOK" (given anyway) |
 | Water, woods, built-up land, roads, rail, place names | [OpenStreetMap](https://www.openstreetmap.org/copyright) through [OpenFreeMap](https://openfreemap.org/) vector tiles, [OpenMapTiles](https://openmaptiles.org/) schema | ODbL (data), CC BY (schema) | "© OpenStreetMap contributors", "OpenMapTiles" |
 | Churches and windmills | OpenStreetMap through Overpass | ODbL | (same OpenStreetMap credit) |
-| Which tiles exist | Province borders, BRK Bestuurlijke Gebieden, Kadaster, through PDOK | CC BY 4.0 | not drawn, so not on the map; credited here |
+| Which tiles exist (the provinces and 15 km around them) | Province borders, BRK Bestuurlijke Gebieden, Kadaster, through PDOK | CC BY 4.0 | not drawn, so not on the map; credited here |
 
 Houses, sheds and trees on the map are not real buildings. They fill the built-up land and
 woods. Churches and windmills are the only real objects.

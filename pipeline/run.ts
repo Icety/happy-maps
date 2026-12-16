@@ -36,6 +36,7 @@ export type BlockInfo = { index: number, total: number, id: string, tiles: numbe
 
 export type RunOptions = {
   region: string
+  margin?: number // metres of land around the region, default 0
   cut?: string
   out: string
   cacheDir: string
@@ -52,6 +53,7 @@ type BlockDone = { tiles: number, bytes: number, fields: number }
 type State = {
   cut: string
   region: string
+  margin?: number // absent in a cut started before margins: 0
   year: number
   template: string
   created: string
@@ -89,7 +91,7 @@ async function pickCut(o: RunOptions, year: number, now: number): Promise<string
   const names = await readdir(cuts).catch(() => [] as string[])
   for (const name of names.sort()) {
     const s = await readJson<State>(join(cuts, name, 'state.json'))
-    if (s && !s.published && sameRegion(s.region, o.region)) return s.cut
+    if (s && !s.published && sameRegion(s.region, o.region) && (s.margin ?? 0) === (o.margin ?? 0)) return s.cut
   }
   const base = `brp${year}-${new Date(now).toISOString().slice(0, 10).replace(/-/g, '')}`
   for (let n = 1; ; n++) {
@@ -102,6 +104,7 @@ export async function runTiles(o: RunOptions): Promise<Summary> {
   const now = o.now ?? Date.now
   const log = o.log ?? ((line: string) => console.log(line))
   const year = o.year ?? BRP_YEAR
+  const margin = o.margin ?? 0
   const cut = o.cut ?? await pickCut(o, year, now())
   checkCutId(cut)
   const work = join(o.cacheDir, 'cuts', cut)
@@ -111,7 +114,7 @@ export async function runTiles(o: RunOptions): Promise<Summary> {
   if (await exists(target)) {
     // The publish is one rename: a session that stopped right after it left the state unpublished.
     const manifest = state && !state.published ? await readJson<{ cut: string, summary: Summary }>(join(target, 'manifest.json')) : null
-    if (!state || manifest?.cut !== cut) throw new Error(`Cut ${cut} is already published in ${o.out}; published files never change, pass a new --cut`)
+    if (!state || manifest?.cut !== cut || (state.margin ?? 0) !== (o.margin ?? 0)) throw new Error(`Cut ${cut} is already published in ${o.out}; published files never change, pass a new --cut`)
     state.published = true
     await writeAtomic(stateFile, JSON.stringify(state))
     await rm(join(work, 'tiles'), { recursive: true, force: true })
@@ -127,11 +130,12 @@ export async function runTiles(o: RunOptions): Promise<Summary> {
   if (state) {
     if (!sameRegion(state.region, o.region)) throw new Error(`Cut ${cut} is a run of ${state.region}, not ${o.region}; pass a new --cut`)
     if (state.year !== year) throw new Error(`Cut ${cut} reads BRP ${state.year}, this run ${year}; pass a new --cut`)
+    if ((state.margin ?? 0) !== margin) throw new Error(`Cut ${cut} has a margin of ${state.margin ?? 0} m, this run ${margin} m; pass a new --cut`)
     log(`resume cut ${cut}: ${Object.keys(state.blocks).length} blocks done`)
   } else {
-    state = { cut, region: o.region, year, template, created: new Date(now()).toISOString(), blocks: {}, requests: 0, bytes: 0, ms: 0, published: false }
+    state = { cut, region: o.region, margin, year, template, created: new Date(now()).toISOString(), blocks: {}, requests: 0, bytes: 0, ms: 0, published: false }
     await writeAtomic(stateFile, JSON.stringify(state))
-    log(`cut ${cut}: ${o.region}, BRP ${year}, ${template}`)
+    log(`cut ${cut}: ${o.region}, margin ${margin / 1000} km, BRP ${year}, ${template}`)
   }
   const s: State = state
   const checkpoint = (): void => {
@@ -143,7 +147,7 @@ export async function runTiles(o: RunOptions): Promise<Summary> {
   }
 
   const list = await o.sources.provinces()
-  const keys = tilesFor(o.region, list)
+  const keys = tilesFor(o.region, list, margin)
   if (!keys.length) throw new Error(`Region ${o.region} has no tiles`)
   const blocks = blocksOf(keys)
   log(`${keys.length} tiles in ${blocks.length} blocks`)
@@ -152,7 +156,7 @@ export async function runTiles(o: RunOptions): Promise<Summary> {
   const thinFile = join(work, 'thin.json')
   let thinned = await readJson<Thinned>(thinFile)
   if (!thinned) {
-    const nlBlocks = blocksOf(sameRegion(o.region, 'nl') ? keys : tilesFor('nl', list))
+    const nlBlocks = blocksOf(sameRegion(o.region, 'nl') ? keys : tilesFor('nl', list, margin))
     const places = new Map<string, Place>()
     for (const [i, b] of nlBlocks.entries()) {
       for (const p of await o.sources.places(boundsOf(b.keys), template)) {
@@ -239,6 +243,7 @@ export function realSources(client: Client, fresh: Client, cacheDir: string): So
 
 export type CutOptions = {
   region: string
+  margin?: number
   out: string
   cut?: string
   cacheDir?: string
@@ -251,7 +256,7 @@ export async function cutRegion(o: CutOptions): Promise<Summary> {
   const fresh = await mkdtemp(join(tmpdir(), 'happy-maps-tilejson-'))
   try {
     const sources = realSources(createClient({ cacheDir }), createClient({ cacheDir: fresh }), cacheDir)
-    return await runTiles({ region: o.region, cut: o.cut, out: o.out, cacheDir, sources, log: o.log })
+    return await runTiles({ region: o.region, margin: o.margin, cut: o.cut, out: o.out, cacheDir, sources, log: o.log })
   } finally {
     await rm(fresh, { recursive: true, force: true })
   }

@@ -67,7 +67,7 @@ const ring = (from: [number, number], to: [number, number]): string[] => {
 }
 
 describe('tile plan', () => {
-  it('returns exactly the 5 km tiles that intersect a province inside nl, a province or an RD bbox, and refuses an unknown province', async () => {
+  it('returns exactly the 5 km tiles that intersect a province inside nl, a province or an RD bbox, plus those within a margin, and refuses an unknown province', async () => {
     const { client } = fakeClient(() => encode(pdok))
     const list = await provinces(client)
 
@@ -85,6 +85,13 @@ describe('tile plan', () => {
     expect(tilesFor('100000,450000,110000,460000', list)).toEqual(['20_90', '20_91', '21_90'])
     expect(tilesFor('132000,480000,150000,490000', list)).toEqual([])
     expect(() => tilesFor('Brabant', list)).toThrow(/Brabant/)
+
+    // A margin adds every tile that comes within that distance of a tile of the region, measured
+    // square to square: 5 km is the ring of eight around the one tile of Fryslan, 6 km the 5 x 5
+    // block without its corners, which lie 7.1 km off.
+    expect(tilesFor('Fryslan', list, 5000)).toEqual(ring([22, 92], [24, 94]))
+    expect(tilesFor('Fryslan', list, 6000)).toEqual(ring([21, 91], [25, 95]).filter(k => !['21_91', '21_95', '25_91', '25_95'].includes(k)))
+    expect(tilesFor('100000,450000,110000,460000', list, 5000)).toEqual(ring([19, 89], [22, 92]).filter(k => k !== '22_92'))
 
     const blocks = blocksOf(tilesFor('nl', list))
     expect(blocks.map(b => b.id)).toEqual(['2_9'])

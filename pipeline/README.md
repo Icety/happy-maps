@@ -42,7 +42,8 @@ check has passed.
 ## What a run does
 
 1. **Tiles.** The 12 province polygons from PDOK; every tile that intersects one
-   exists. `nl` is about 1,826 tiles in 31 blocks of 50 x 50 km.
+   exists, plus every tile within the margin of those (`--margin`, 15 km by default; measured
+   square to square). `nl` is 2,647 tiles in 40 blocks of 50 x 50 km (1,826 without margin).
 2. **Places and marks, always for the whole country.** The place layer of every
    OpenFreeMap z12 tile over the Netherlands, and churches and windmills from
    Overpass per 50 km block, thinned once, so a regional cut gets the same marks

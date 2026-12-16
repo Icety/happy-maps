@@ -149,7 +149,13 @@ country on today's OpenStreetMap.
 bunx happy-maps cut nl --out public/tiles          # the whole country: 29 min and 5.8 GB of downloads from cold (Dec 2026)
 bunx happy-maps cut utrecht                        # one province
 bunx happy-maps cut 130000,445000,150000,465000    # an RD box in metres
+bunx happy-maps cut nl --margin 0                  # without the land around it
 ```
+
+A country or province cut also takes the land 15 km around it (`--margin <km>`), so Belgium,
+Germany and the sea along the border are drawn with their roads, water, woods and towns instead of
+ending in blank squares. Fields are Dutch data, so there are none abroad. The camera never centres
+on a place without tiles. An RD box is cut as given.
 
 Downloads are cached in `~/.cache/happy-maps` (or `HAPPY_MAPS_CACHE`), so a rerun makes almost no
 requests, and a stopped run picks up where it was. Each cut gets its own folder, so you can serve

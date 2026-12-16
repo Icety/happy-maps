@@ -128,7 +128,26 @@ export async function mountMap(box, opts) {
     }
   }
   const setStartPoint = (s) => { const [x, y] = toRD(+s.lat, +s.lng); start = { ...s, x, y }; area = areaOf(x, y); startEl.textContent = s.label }
-  const bounds = (x, y) => area ? [clamp(x, area[0] + 400, area[2] - 400), clamp(y, area[1] + 400, area[3] - 400)] : [x, y]
+  // the centre stays inside the RD box and over a tile of the cut: off the tiles it goes to the nearest point of one
+  const bounds = (x, y) => {
+    if (!area) return [x, y]
+    x = clamp(x, area[0] + 400, area[2] - 400); y = clamp(y, area[1] + 400, area[3] - 400)
+    const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE)
+    if (hasTile(index, tx, ty)) return [x, y]
+    let best = null, bd = Infinity
+    const far = Math.max(index.extent[2] - index.extent[0], index.extent[3] - index.extent[1]) + 1
+    for (let r = 1; r <= far && (r - 1) * TILE < bd; r++) {
+      for (let dx = -r; dx <= r; dx++) {
+        for (let dy = -r; dy <= r; dy++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || !hasTile(index, tx + dx, ty + dy)) continue
+          const x0 = (tx + dx) * TILE, y0 = (ty + dy) * TILE
+          const px = clamp(x, x0 + 1, x0 + TILE - 1), py = clamp(y, y0 + 1, y0 + TILE - 1), d = Math.hypot(px - x, py - y)
+          if (d < bd) { bd = d; best = [px, py] }
+        }
+      }
+    }
+    return best ?? [x, y]
+  }
   // the first view shows the start and the nearest markers: five of them fit
   const wideMpp = (w, h) => {
     const d = markers.map((f) => Math.hypot(f.x - start.x, f.y - start.y)).sort((a, b) => a - b), r = d.length ? d[Math.min(d.length - 1, 4)] : 4000
@@ -156,7 +175,7 @@ export async function mountMap(box, opts) {
   const homeMpp = (w, h) => homeView(w, h).mpp
   // the first view stays inside the cut area, also the far side that the tilted land shows
   const homeXY = (w, h) => { const v = homeView(w, h); return { x: v.x, y: v.y } }
-  const inArea = (w, h, mpp, x, y) => { if (!area) return { x, y }; const mx = Math.min(w / 2 * mpp * 1.25 + 300, (area[2] - area[0]) / 2), n = Math.min(h / 2 * mpp * 1.75 + 300, (area[3] - area[1]) / 2), so = Math.min(h / 2 * mpp * 1.25 + 300, (area[3] - area[1]) / 2); return { x: clamp(x, area[0] + mx, area[2] - mx), y: clamp(y, area[1] + so, area[3] - n) } }
+  const inArea = (w, h, mpp, x, y) => { if (!area) return { x, y }; const mx = Math.min(w / 2 * mpp * 1.25 + 300, (area[2] - area[0]) / 2), n = Math.min(h / 2 * mpp * 1.75 + 300, (area[3] - area[1]) / 2), so = Math.min(h / 2 * mpp * 1.25 + 300, (area[3] - area[1]) / 2); const [bx, by] = bounds(clamp(x, area[0] + mx, area[2] - mx), clamp(y, area[1] + so, area[3] - n)); return { x: bx, y: by } }
   const pick = (id) => { api.select(id); opts.onSelect?.(id) }
   const hoverPick = (id) => { if (hovered !== id) api.hover(id); opts.onHover?.(id) } // tell the page even when the label already shows, so it knows the pointer is there
   // houses and trees keep clear of every marker the page has ever passed, also the ones it hides now

@@ -4,7 +4,8 @@ import type { Ring } from './types'
 
 // Which tiles exist: every 5 km square of the RD grid that intersects a Dutch province
 // polygon (PDOK BRK Bestuurlijke Gebieden, used only to choose tiles, never drawn), for a
-// region `nl`, a province name or an RD bbox `x0,y0,x1,y1`. The runner works in
+// region `nl`, a province name or an RD bbox `x0,y0,x1,y1`, plus every square within a
+// margin of those, so the land around the region is drawn too. The runner works in
 // blocks of 50 x 50 km.
 
 export type Bbox = [number, number, number, number]
@@ -127,7 +128,10 @@ function ringsBounds(rings: Ring[]): Bbox {
   return [x0, y0, x1, y1]
 }
 
-const parseBbox = (region: string): Bbox | null => {
+// Is the region an RD bbox rather than nl or a province name? Throws on a bbox with x1 <= x0 or y1 <= y0.
+export const isBbox = (region: string): boolean => parseBbox(region) !== null
+
+function parseBbox(region: string): Bbox | null {
   const parts = region.split(',').map(s => s.trim())
   if (parts.length !== 4 || parts.some(s => s === '' || !Number.isFinite(Number(s)))) return null
   const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] = parts.map(Number)
@@ -135,8 +139,26 @@ const parseBbox = (region: string): Bbox | null => {
   return [x0, y0, x1, y1]
 }
 
-// Sorted tile keys (by tx, then ty) for the region `nl`, a province name or an RD bbox.
-export function tilesFor(region: string, list: Province[]): string[] {
+// The tiles within `margin` metres of a tile of the set, square to square, the set included.
+function grow(keys: Set<string>, margin: number): Set<string> {
+  if (margin <= 0) return keys
+  const reach = Math.ceil(margin / TILE)
+  const out = new Set(keys)
+  for (const key of keys) {
+    const [tx, ty] = keyOf(key)
+    for (let dx = -reach; dx <= reach; dx++) {
+      for (let dy = -reach; dy <= reach; dy++) {
+        const gx = Math.max(0, Math.abs(dx) - 1) * TILE, gy = Math.max(0, Math.abs(dy) - 1) * TILE
+        if (gx * gx + gy * gy < margin * margin) out.add(tileKey(tx + dx, ty + dy))
+      }
+    }
+  }
+  return out
+}
+
+// Sorted tile keys (by tx, then ty) for the region `nl`, a province name or an RD bbox,
+// with the tiles within `margin` metres around them.
+export function tilesFor(region: string, list: Province[], margin = 0): string[] {
   const box = parseBbox(region)
   let chosen = list
   if (!box && fold(region) !== 'nl') {
@@ -155,7 +177,7 @@ export function tilesFor(region: string, list: Province[]): string[] {
     const last = (v: number): number => box ? Math.ceil(v / TILE) - 1 : Math.floor(v / TILE)
     tilesOfRings(p.rings, Math.floor(x0 / TILE), Math.floor(y0 / TILE), last(x1), last(y1), out)
   }
-  return [...out].sort(byTile)
+  return [...grow(out, margin)].sort(byTile)
 }
 
 // The tiles grouped into 50 x 50 km blocks, the unit of work and resume of the runner.

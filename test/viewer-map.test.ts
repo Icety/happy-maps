@@ -64,6 +64,25 @@ describe('covers', () => {
   })
 })
 
+describe('panning', () => {
+  // The camera may roam the RD box of the cut, but that box holds much land without tiles (Belgium south of
+  // Zeeland, Germany east of Groningen). Panning stops at the last tile instead of drifting into blank land.
+  it('keeps the centre over a tile of the cut when the keyboard pans from Maastricht far into Belgium', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1440, 900))
+    const maastricht = { lat: 50.8514, lng: 5.6910, label: 'Maastricht' }
+    const { map, box } = await mount({ start: maastricht })
+    const root = box.querySelector<HTMLElement>('.hm-map')
+    const from = map.view()?.view()
+
+    for (let i = 0; i < 80; i++) root?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true }))
+
+    const to = map.view()?.view()
+    expect(to?.x).toBeLessThan(from?.x ?? 0)
+    const [lat, lng] = fromRD(to?.x ?? 0, to?.y ?? 0)
+    expect(covers(index, lat, lng)).toBe(true)
+  })
+})
+
 describe('credit', () => {
   // The licences ask for OpenStreetMap contributors and OpenMapTiles; the year follows the parcels of the cut,
   // so a newer cut changes the line without an edit to the module.

@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.3.0 (unreleased)
+
+- No more blank squares along the border and the coast: a country or province cut takes the land
+  15 km around it (`happy-maps cut --margin <km>`, 0 for none; an RD box stays exact). Abroad it
+  has roads, water, woods, towns, churches and windmills, no fields.
+- Panning stops at the last tile: the centre of the map stays over a tile of the cut, instead of
+  drifting over the blank land of the cut's bounding box.
+
+## 0.2.0
 
 - `happy-maps fetch [region] [--cut id] [--out dir]` downloads a ready-made cut instead of
   cutting one: the whole Netherlands in 19 MB. The cuts are listed in `tiles/catalog.json`

@@ -17,7 +17,7 @@ async function main(): Promise<void> {
     console.log(`\n${fetchHint(fetched, process.cwd())}`)
     return
   }
-  await cutRegion({ region: command.region, out: command.out, cut: command.cut })
+  await cutRegion({ region: command.region, margin: command.margin, out: command.out, cut: command.cut })
 }
 
 main().catch((e: unknown) => {
