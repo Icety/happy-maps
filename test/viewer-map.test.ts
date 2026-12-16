@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { covers, en, mountMap, nl } from '../src/index.js'
 import type { HappyMap, MapOptions, MapStart, MapStrings, Marker, TileIndex } from '../src/index.js'
 import { TILE, fromRD, toRD } from '../src/geo.js'
-import national from '../demo/tiles/brp2025-20261205/index.json'
+import national from '../demo/tiles/brp2025-20261216/index.json'
 
 // The viewer against the real national cut of the demo: tile requests under tiles/nl/ answer with its files.
 // happy-dom has no canvas, so drawing goes to a context that does nothing.
@@ -24,7 +24,7 @@ const mount = async (opts: Partial<MapOptions> = {}): Promise<{ map: HappyMap, b
   return { map, box }
 }
 
-const CUT = join(import.meta.dirname, '../demo/tiles/brp2025-20261205')
+const CUT = join(import.meta.dirname, '../demo/tiles/brp2025-20261216')
 const noop = (): void => {}
 const nothing = new Proxy({}, { get: (_, key) => (key === 'measureText' ? () => ({ width: 0 }) : noop) })
 
@@ -49,7 +49,7 @@ afterEach(() => {
 })
 
 describe('covers', () => {
-  // The index holds every 5 km tile that touches a Dutch province. The sea point lies 60 km west of Egmond aan Zee.
+  // The index holds every 5 km tile that touches a Dutch province or lies within 15 km of one. The sea point lies 60 km west of Egmond aan Zee.
   it('is true wherever the index has a tile and false at sea and abroad', () => {
     const rows: [string, number, number, boolean][] = [
       ['Amsterdam', 52.3728, 4.8936, true],
@@ -66,20 +66,39 @@ describe('covers', () => {
 
 describe('panning', () => {
   // The camera may roam the RD box of the cut, but that box holds much land without tiles (Belgium south of
-  // Zeeland, Germany east of Groningen). Panning stops at the last tile instead of drifting into blank land.
-  it('keeps the centre over a tile of the cut when the keyboard pans from Maastricht far into Belgium', async () => {
+  // Zeeland, Germany east of Groningen). The whole screen stays over tiles of the cut: panning and zooming out
+  // stop at the last tiles instead of showing blank land.
+  it('keeps the whole view over tiles of the cut when the keyboard pans from Maastricht far into Belgium, zooms out, or a marker there is selected', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1440, 900))
     const maastricht = { lat: 50.8514, lng: 5.6910, label: 'Maastricht' }
-    const { map, box } = await mount({ start: maastricht })
-    const root = box.querySelector<HTMLElement>('.hm-map')
-    const from = map.view()?.view()
-
-    for (let i = 0; i < 80; i++) root?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true }))
-
-    const to = map.view()?.view()
-    expect(to?.x).toBeLessThan(from?.x ?? 0)
-    const [lat, lng] = fromRD(to?.x ?? 0, to?.y ?? 0)
-    expect(covers(index, lat, lng)).toBe(true)
+    // Tongeren lies inside the land around the cut, 7 km from its western edge: centring on it would show blank land
+    const tongeren: Marker = { id: 'tongeren', lat: 50.7806, lng: 5.4640, name: 'Tongeren', kind: 'orchard' }
+    const press = (root: HTMLElement | null, key: string, times: number): void => {
+      for (let i = 0; i < times; i++) root?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: key.startsWith('Arrow') }))
+    }
+    const blank = (v: { x: number, y: number, mpp: number }): string[] => {
+      const out: string[] = []
+      for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+        const x = v.x + (i / 8 - 0.5) * (1440 - 2) * v.mpp, y = v.y + (j / 8 - 0.5) * (900 - 2) * v.mpp
+        if (!covers(index, ...fromRD(x, y))) out.push(`${i},${j}`)
+      }
+      return out
+    }
+    const rows: [string, (map: HappyMap, root: HTMLElement | null) => void][] = [
+      ['pan', (_, root) => press(root, 'ArrowLeft', 80)],
+      ['pan, then zoom out', (_, root) => { press(root, 'ArrowLeft', 80); press(root, '-', 12) }],
+      ['zoom out, then select a marker off screen', (map, root) => { press(root, '-', 12); map.select('tongeren') }]
+    ]
+    const seen: [string, boolean, string[]][] = []
+    for (const [name, act] of rows) {
+      const { map, box } = await mount({ start: maastricht, markers: [tongeren] })
+      const from = map.view()?.view()
+      act(map, box.querySelector<HTMLElement>('.hm-map'))
+      await new Promise(resolve => setTimeout(resolve, 800))
+      const to = map.view()?.view()
+      seen.push([name, (to?.x ?? 0) < (from?.x ?? 0), to ? blank(to) : ['no view']])
+    }
+    expect(seen).toEqual(rows.map(([name]) => [name, true, []]))
   })
 })
 

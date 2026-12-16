@@ -81,7 +81,7 @@ province or bbox run after an `nl` run asks BRP nothing.
   OpenFreeMap 200 ms, Overpass 3 s); retries with growing backoff that honour
   `Retry-After`; User-Agent `happy-maps/<version> (+https://github.com/Icety/happy-maps)`.
 - BRP pages are about 16 MB per 10 km block: 5 to 7 GB of cache for `nl`.
-- A cold `nl` run took 29 minutes (2,815 requests, 5.8 GB, December 2026; slower when the
+- A cold `nl` run took 37 minutes (2,978 requests, 5.7 GB, December 2026; slower when the
   services are busy), mostly BRP paging; a warm one takes minutes. Please do not run cold national cuts more often than you need:
   the sources are free public services.
 - A national cut is about 18 to 25 MB gzip (hard limit 30 MB).

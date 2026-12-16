@@ -35,7 +35,8 @@ const bsd = (await run('tar', ['--version'])).stdout.includes('bsdtar')
 const flags = bsd
   ? ['--format', 'ustar', '--no-xattrs', '--no-mac-metadata', '--uid', '0', '--gid', '0', '--uname', '', '--gname', '']
   : ['--format', 'ustar', '--owner', '0', '--group', '0', '--numeric-owner']
-await run('tar', ['-czf', archive, ...flags, '-C', dir, ...files], { env: { ...process.env, COPYFILE_DISABLE: '1' } })
+// ./ before each name: a tile west of RD x = 0 is named -1_70.owt, which tar would read as an option
+await run('tar', ['-czf', archive, ...flags, '-C', dir, ...files.map(f => `./${f}`)], { env: { ...process.env, COPYFILE_DISABLE: '1' } })
 
 const bytes = await readFile(archive)
 const entry: CatalogCut = {

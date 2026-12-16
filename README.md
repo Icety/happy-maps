@@ -4,7 +4,7 @@
 
 A small, friendly map of the Netherlands, in 3D or flat. Fields from the national
 crop register, towns full of little houses, woods, water, roads, churches and
-windmills. The whole country fits in 18 MB of tiles, about 10 KB per 5 x 5 km.
+windmills. The whole country, with 15 km of the land around it, fits in 20 MB of tiles, about 8 KB per 5 x 5 km.
 
 **[Live demo](https://icety.github.io/happy-maps/)** · used on [oogstwijzer.nl](https://oogstwijzer.nl)
 
@@ -15,7 +15,7 @@ windmills. The whole country fits in 18 MB of tiles, about 10 KB per 5 x 5 km.
 - **Markers with little models** (a vegetable garden, an orchard, a food forest...), labels that
   stay out of each other's way, a start point, select and hover.
 - **Tiles ready to download, or cut your own.** `happy-maps fetch nl` downloads the whole country
-  (19 MB); `happy-maps cut nl` builds it from open data in about half an hour, politely and
+  (21 MB); `happy-maps cut nl` builds it from open data in about half an hour, politely and
   resumably. You host the files wherever you like.
 - **Netherlands only**, on the Dutch RD grid (EPSG:28992). Other countries may come later.
 
@@ -35,14 +35,14 @@ only Bun and no Node installed, run it as `bunx happy-maps`.
 
 ## Show a map
 
-First get the tiles of the whole country into your public folder (19 MB, once):
+First get the tiles of the whole country into your public folder (21 MB, once):
 
 ```sh
 bunx happy-maps fetch nl --out public/tiles
 ```
 
-This downloads the latest cut, `brp2025-20261205` today, checks its sha256, unpacks it into
-`public/tiles/brp2025-20261205/` and prints the lines to use below. `--cut <id>` picks another cut
+This downloads the latest cut, `brp2025-20261216` today, checks its sha256, unpacks it into
+`public/tiles/brp2025-20261216/` and prints the lines to use below. `--cut <id>` picks another cut
 from [tiles/catalog.json](tiles/catalog.json). The tiles are not in the npm package.
 
 Then mount the map:
@@ -50,9 +50,9 @@ Then mount the map:
 ```ts
 import { covers, mountMap, nl } from 'happy-maps'
 import 'happy-maps/style.css'
-import index from '../public/tiles/brp2025-20261205/index.json'
+import index from '../public/tiles/brp2025-20261216/index.json'
 
-const tiles = { url: '/tiles/brp2025-20261205/', index }
+const tiles = { url: '/tiles/brp2025-20261216/', index }
 const start = { lat: 52.0907, lng: 5.1214, label: 'Utrecht' }
 
 if (covers(index, start.lat, start.lng)) {
@@ -146,7 +146,7 @@ Instead of fetching a ready-made cut, you can cut one yourself: a single provinc
 country on today's OpenStreetMap.
 
 ```sh
-bunx happy-maps cut nl --out public/tiles          # the whole country: 29 min and 5.8 GB of downloads from cold (Dec 2026)
+bunx happy-maps cut nl --out public/tiles          # the whole country: 37 min and 5.7 GB of downloads from cold (Dec 2026)
 bunx happy-maps cut utrecht                        # one province
 bunx happy-maps cut 130000,445000,150000,465000    # an RD box in metres
 bunx happy-maps cut nl --margin 0                  # without the land around it

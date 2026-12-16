@@ -5,8 +5,11 @@
 - No more blank squares along the border and the coast: a country or province cut takes the land
   15 km around it (`happy-maps cut --margin <km>`, 0 for none; an RD box stays exact). Abroad it
   has roads, water, woods, towns, churches and windmills, no fields.
-- Panning stops at the last tile: the centre of the map stays over a tile of the cut, instead of
-  drifting over the blank land of the cut's bounding box.
+- The whole view stays over tiles of the cut: panning, zooming out, turning in 3D, selecting a
+  marker and resizing stop at the last tiles instead of showing the blank land of the cut's
+  bounding box. The 3D view measures what its camera shows of the ground.
+- The `nl` cut is now `brp2025-20261216`: 2,647 tiles, 21 MB to download.
+- `scripts/pack-tiles.ts` packs tiles west of RD x = 0 (`-1_70.owt`), which tar took for options.
 
 ## 0.2.0
 

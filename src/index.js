@@ -17,6 +17,20 @@ const hasTile = (index, tx, ty) => {
   const i = (ty - y0) * (x1 - x0 + 1) + tx - x0
   return ((bitsOf(index)[i >> 3] >> (i & 7)) & 1) === 1
 }
+// how many tiles of the cut lie in a box of tiles, -1 when the box leaves the extent: a summed-area table of the bits
+const sums = new WeakMap()
+const tilesIn = (index, tx0, ty0, tx1, ty1) => {
+  const [x0, y0, x1, y1] = index.extent, cols = x1 - x0 + 1, rows = y1 - y0 + 1, at = (r, c) => r * (cols + 1) + c
+  let s = sums.get(index)
+  if (!s) {
+    s = new Int32Array((cols + 1) * (rows + 1))
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) s[at(r + 1, c + 1)] = (hasTile(index, x0 + c, y0 + r) ? 1 : 0) + s[at(r, c + 1)] + s[at(r + 1, c)] - s[at(r, c)]
+    sums.set(index, s)
+  }
+  const c0 = tx0 - x0, r0 = ty0 - y0, c1 = tx1 - x0 + 1, r1 = ty1 - y0 + 1
+  if (c0 < 0 || r0 < 0 || c1 > cols || r1 > rows) return -1
+  return s[at(r1, c1)] - s[at(r0, c1)] - s[at(r1, c0)] + s[at(r0, c0)]
+}
 // true when the map has land for this place. Outside it the page shows its own line and does not mount the map.
 export const covers = (index, lat, lng) => { const [x, y] = toRD(lat, lng); return hasTile(index, Math.floor(x / TILE), Math.floor(y / TILE)) }
 
@@ -128,25 +142,30 @@ export async function mountMap(box, opts) {
     }
   }
   const setStartPoint = (s) => { const [x, y] = toRD(+s.lat, +s.lng); start = { ...s, x, y }; area = areaOf(x, y); startEl.textContent = s.label }
-  // the centre stays inside the RD box and over a tile of the cut: off the tiles it goes to the nearest point of one
-  const bounds = (x, y) => {
+  // the view stays over tiles of the cut. box is how far it reaches from the centre in metres: left, down, right, up; none for the centre alone.
+  // Off the tiles the centre goes to the nearest point where the view fits, else where half of it fits, else onto the nearest tile.
+  // Such a point has a view edge on a tile edge, so the candidates per axis are the centre and the tile edges shifted by the reach.
+  const fits = (x, y, [l, d, r, u]) => {
+    const tx0 = Math.floor((x - l) / TILE + 1e-9), ty0 = Math.floor((y - d) / TILE + 1e-9)
+    const tx1 = Math.max(tx0, Math.ceil((x + r) / TILE - 1e-9) - 1), ty1 = Math.max(ty0, Math.ceil((y + u) / TILE - 1e-9) - 1)
+    return tilesIn(index, tx0, ty0, tx1, ty1) === (tx1 - tx0 + 1) * (ty1 - ty0 + 1)
+  }
+  const lines = (v, lo, hi, k0, k1) => { const out = [v]; for (let k = k0; k <= k1 + 1; k++) out.push(k * TILE + lo, k * TILE - hi); return out.sort((a, b) => Math.abs(a - v) - Math.abs(b - v)) }
+  const bounds = (x, y, box) => {
     if (!area) return [x, y]
     x = clamp(x, area[0] + 400, area[2] - 400); y = clamp(y, area[1] + 400, area[3] - 400)
-    const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE)
-    if (hasTile(index, tx, ty)) return [x, y]
-    let best = null, bd = Infinity
-    const far = Math.max(index.extent[2] - index.extent[0], index.extent[3] - index.extent[1]) + 1
-    for (let r = 1; r <= far && (r - 1) * TILE < bd; r++) {
-      for (let dx = -r; dx <= r; dx++) {
-        for (let dy = -r; dy <= r; dy++) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || !hasTile(index, tx + dx, ty + dy)) continue
-          const x0 = (tx + dx) * TILE, y0 = (ty + dy) * TILE
-          const px = clamp(x, x0 + 1, x0 + TILE - 1), py = clamp(y, y0 + 1, y0 + TILE - 1), d = Math.hypot(px - x, py - y)
-          if (d < bd) { bd = d; best = [px, py] }
-        }
+    for (const f of box ? [1, .5, 0] : [0]) {
+      const b = (box || [0, 0, 0, 0]).map((m) => m * f)
+      if (fits(x, y, b)) return [x, y]
+      const xs = lines(x, b[0], b[2], index.extent[0], index.extent[2]), ys = lines(y, b[1], b[3], index.extent[1], index.extent[3])
+      let best = null, bd = Infinity
+      for (const cx of xs) {
+        const dx = (cx - x) ** 2; if (dx >= bd) break
+        for (const cy of ys) { const d = dx + (cy - y) ** 2; if (d >= bd) break; if (fits(cx, cy, b)) { bd = d; best = [cx, cy]; break } }
       }
+      if (best) return best
     }
-    return best ?? [x, y]
+    return [x, y]
   }
   // the first view shows the start and the nearest markers: five of them fit
   const wideMpp = (w, h) => {

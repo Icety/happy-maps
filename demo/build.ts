@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 const ROOT = join(import.meta.dir, '..')
 const OUT = join(ROOT, 'dist')
-const CUT = 'brp2025-20261205'
+const CUT = 'brp2025-20261216'
 
 export const build = async (): Promise<void> => {
   await rm(OUT, { recursive: true, force: true })

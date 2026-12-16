@@ -192,7 +192,19 @@ export function create3d(el, ctx) {
   const V = new T3.Vector3(), ray = new T3.Raycaster(), ndc = new T3.Vector2(), plane = new T3.Plane(new T3.Vector3(0, 1, 0), 0), hit = new T3.Vector3()
   const project = (x, y, up = 0) => { V.set(wx(x), up, wz(y)).project(camera); return V.z > 1 || V.z < -1 ? null : [(V.x + 1) / 2 * w, (1 - V.y) / 2 * h] }
   const groundAt = (px, py, max = 4) => { ndc.set(px / w * 2 - 1, -(py / h) * 2 + 1); ray.setFromCamera(ndc, camera); if (!ray.ray.intersectPlane(plane, hit)) return null; const d = Math.hypot(hit.x - cam.fx, hit.z - cam.fz); if (d > cam.dist * max) { hit.x = cam.fx + (hit.x - cam.fx) / d * cam.dist * max; hit.z = cam.fz + (hit.z - cam.fz) / d * cam.dist * max } return [hit.x, hit.z] }
-  const bound = (o) => { const [x, y] = ctx.bounds(ox + o.fx * U, oy - o.fz * U); o.fx = wx(x); o.fz = wz(y) }
+  // what the camera at o shows of the ground, as reach from its focus in metres (left, down, right, up): the screen edges cast onto
+  // the ground, as far as tiles load (2.2 times the distance); a ray over the horizon counts as that far straight ahead
+  const reach = (o) => {
+    const keep = { ...cam }; Object.assign(cam, { fx: o.fx, fz: o.fz, dist: o.dist, yaw: o.yaw, pitch: o.pitch }); place()
+    const r = [0, 0, 0, 0], ahead = [o.fx - Math.sin(o.yaw) * o.dist * 2.2, o.fz - Math.cos(o.yaw) * o.dist * 2.2]
+    for (const [px, py] of [[0, 0], [w / 2, 0], [w, 0], [0, h], [w / 2, h], [w, h], [0, h / 2], [w, h / 2]]) {
+      const g = groundAt(px, py, 2.2) || ahead, dx = (g[0] - o.fx) * U, dy = -(g[1] - o.fz) * U
+      r[0] = Math.max(r[0], -dx); r[1] = Math.max(r[1], -dy); r[2] = Math.max(r[2], dx); r[3] = Math.max(r[3], dy)
+    }
+    Object.assign(cam, keep); place()
+    return r
+  }
+  const bound = (o) => { const [x, y] = ctx.bounds(ox + o.fx * U, oy - o.fz * U, reach(o)); o.fx = wx(x); o.fz = wz(y) }
   function place() {
     const cp = Math.cos(cam.pitch)
     camera.position.set(cam.fx + Math.sin(cam.yaw) * cp * cam.dist, Math.sin(cam.pitch) * cam.dist, cam.fz + Math.cos(cam.yaw) * cp * cam.dist)
@@ -275,10 +287,10 @@ export function create3d(el, ctx) {
     if (fingers.size === 2) {
       const p = pair(), o = drag.two || p
       to.dist = clamp(to.dist * o.d / p.d, DMIN(), DMAX()); to.yaw -= Math.atan2(Math.sin(p.a - o.a), Math.cos(p.a - o.a)); to.pitch = clamp(to.pitch + (p.y - o.y) * .005, .62, 1.35)
-      drag.two = p; drag.moved = 99; sync(); return
+      drag.two = p; drag.moved = 99; bound(to); sync(); return
     }
     const [px, py] = pos(e), dx = px - drag.x, dy = py - drag.y; drag.x = px; drag.y = py; drag.moved += Math.abs(dx) + Math.abs(dy)
-    if (drag.turn) { to.yaw -= dx * .006; to.pitch = clamp(to.pitch + dy * .005, .62, 1.35); sync(); return }
+    if (drag.turn) { to.yaw -= dx * .006; to.pitch = clamp(to.pitch + dy * .005, .62, 1.35); bound(to); sync(); return }
     const g = drag.grab && groundAt(px, py)
     if (g) { to.fx += drag.grab[0] - g[0]; to.fz += drag.grab[1] - g[1] }
     bound(to); sync()
@@ -302,13 +314,15 @@ export function create3d(el, ctx) {
     to.dist = clamp(to.dist * Math.exp(clamp(e.deltaY, -80, 80) * (e.ctrlKey ? .012 : .0035)), DMIN(), DMAX())
     const keep = { ...cam }; Object.assign(cam, { fx: to.fx, fz: to.fz, dist: to.dist }); place()
     const after = before && groundAt(px, py)
-    if (after) { to.fx += before[0] - after[0]; to.fz += before[1] - after[1]; bound(to) }
+    if (after) { to.fx += before[0] - after[0]; to.fz += before[1] - after[1] }
+    bound(to)
     Object.assign(cam, keep); place(); dirty = true; kick()
   }, { passive: false })
 
-  function resize() { const r = el.getBoundingClientRect(), keep = mppOf(to.dist), first = h === 1; w = Math.max(1, r.width); h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (!first) to.dist = cam.dist = distOf(keep); dirty = true; kick() }
+  function resize() { const r = el.getBoundingClientRect(), keep = mppOf(to.dist), first = h === 1; w = Math.max(1, r.width); h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (!first) { to.dist = cam.dist = distOf(keep); bound(to) } dirty = true; kick() }
   const ro = new ResizeObserver(resize); ro.observe(el); resize()
   to.dist = cam.dist = distOf(clamp(v0.mpp || ctx.homeMpp(w, h), MPP_MIN, MPP_MAX))
+  bound(to); Object.assign(cam, { fx: to.fx, fz: to.fz })
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick() }); io.observe(el)
   const queue = (key) => { const [tx, ty] = key.split('_').map(Number); pending.push({ key, d: Math.hypot(wx((tx + .5) * TILE) - cam.fx, wz((ty + .5) * TILE) - cam.fz) }) }
   const off = ctx.store.on((type, key) => { if (type === 'add') queue(key); else if (type === 'drop') dropTile(key); kick() })
@@ -322,9 +336,9 @@ export function create3d(el, ctx) {
     ready: () => built.size > 0 && !pending.length && !ctx.store.busy() && !plotQueue.length,
     rise() { shown = true; to.pitch = REST; if (ctx.reduced) cam.pitch = REST; dirty = true; kick() },
     view: () => ({ x: ox + cam.fx * U, y: oy - cam.fz * U, mpp: mppOf(cam.dist) }),
-    goto(t, animate = true) { to.fx = wx(t.x); to.fz = wz(t.y); if (t.mpp) to.dist = distOf(clamp(t.mpp, MPP_MIN, MPP_MAX)); if (t.home) to.yaw = 0; if (!animate || Math.hypot(to.fx - cam.fx, to.fz - cam.fz) > 300) { const p = cam.pitch, tp = to.pitch; sync(); cam.pitch = p; to.pitch = tp; place() } dirty = true; kick() },
+    goto(t, animate = true) { to.fx = wx(t.x); to.fz = wz(t.y); if (t.mpp) to.dist = distOf(clamp(t.mpp, MPP_MIN, MPP_MAX)); if (t.home) to.yaw = 0; bound(to); if (!animate || Math.hypot(to.fx - cam.fx, to.fz - cam.fz) > 300) { const p = cam.pitch, tp = to.pitch; sync(); cam.pitch = p; to.pitch = tp; place() } dirty = true; kick() },
     select(id) { selected = id; dirty = true; kick() }, hover(id) { hovered = id },
-    zoom(f) { to.dist = clamp(to.dist * f, DMIN(), DMAX()); user = true; kick() },
+    zoom(f) { to.dist = clamp(to.dist * f, DMIN(), DMAX()); bound(to); user = true; kick() },
     pan(dx, dy) { const m = mppOf(cam.dist) / U, s = Math.sin(cam.pitch); to.fx += (Math.cos(cam.yaw) * dx + Math.sin(cam.yaw) * dy / s) * m; to.fz += (-Math.sin(cam.yaw) * dx + Math.cos(cam.yaw) * dy / s) * m; bound(to); user = true; kick() },
     stats() { const a = frames.slice().sort((p, q) => p - q), i = renderer.info; let buf = 0; const seen = new Set(); scene.traverse((o) => { const g = o.geometry; if (g && !seen.has(g)) { seen.add(g); for (const k in g.attributes) buf += g.attributes[k].array.byteLength; if (g.index) buf += g.index.array.byteLength } if (o.isInstancedMesh) buf += o.instanceMatrix.array.byteLength }); return { kind: '3d', bufMB: buf / 1048576, frame: a.length ? a.reduce((p, q) => p + q, 0) / a.length : 0, p95: a.length ? a[Math.floor(a.length * .95)] : 0, tris: i.render.triangles, calls: i.render.calls, geos: i.memory.geometries, built: built.size, pending: pending.length + plotQueue.length, plots: plots.filter((p) => p.g).length, buildMs: buildMs.length ? buildMs.reduce((p, q) => p + q, 0) / buildMs.length : 0, buildMax: Math.max(0, ...buildMs) } },
     resetStats() { frames = [] },

@@ -124,7 +124,8 @@ export function create2d(el, ctx) {
     if (moving || tween) kick()
   }
   const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(draw) }
-  const bound = () => { [v.x, v.y] = ctx.bounds(v.x, v.y); userT = performance.now() + 400 }
+  const fix = (o) => { const rx = w / 2 * o.mpp, ry = h / 2 * o.mpp; [o.x, o.y] = ctx.bounds(o.x, o.y, [rx, ry, rx, ry]) }
+  const bound = () => { fix(v); userT = performance.now() + 400 }
   const zoomAt = (f, px = w / 2, py = h / 2) => { const m = clamp(v.mpp * f, MIN, MAX), wx = v.x + (px - w / 2) * v.mpp, wy = v.y - (py - h / 2) * v.mpp; v.x = wx - (px - w / 2) * m; v.y = wy + (py - h / 2) * m; v.mpp = m; bound(); settle = performance.now() + 220; kick(); setTimeout(kick, 240) }
 
   // ---------- input ----------
@@ -153,17 +154,18 @@ export function create2d(el, ctx) {
   canvas.addEventListener('pointerup', (e) => up(e, false)); canvas.addEventListener('pointercancel', (e) => up(e, true))
   canvas.addEventListener('wheel', (e) => { if (ctx.compact()) return; e.preventDefault(); const [px, py] = pos(e); zoomAt(Math.exp(clamp(e.deltaY, -80, 80) * (e.ctrlKey ? .012 : .0035)), px, py) }, { passive: false })
 
-  function resize() { const r = el.getBoundingClientRect(); w = Math.max(1, r.width); h = Math.max(1, r.height); canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); kick() }
+  function resize() { const r = el.getBoundingClientRect(); w = Math.max(1, r.width); h = Math.max(1, r.height); canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); if (v.mpp) fix(tween ? tween.b : v); kick() }
   const ro = new ResizeObserver(resize); ro.observe(el); resize()
   const off = ctx.store.on((type, key) => { if (type === 'drop') { bitmaps.delete(key); things.delete(key) } kick() })
   v.mpp = clamp(ctx.view?.mpp || ctx.homeMpp(w, h), MIN, MAX)
   if (!ctx.view) Object.assign(v, ctx.homeXY(w, h, v.mpp))
+  fix(v)
 
   const api = {
     kind: '2d', canvas, resize, size: () => [w, h], lift: () => sizes(v.mpp).farm / v.mpp * .56, markTop: () => 0, ready: () => painted, rise() {},
     project: (x, y) => [sx(x), sy(y)],
     view: () => ({ x: v.x, y: v.y, mpp: v.mpp }),
-    goto(to, animate = true) { const b = { x: to.x, y: to.y, mpp: clamp(to.mpp || v.mpp, MIN, MAX) }; if (!animate || ctx.reduced || Math.hypot(b.x - v.x, b.y - v.y) > 30000) { Object.assign(v, b); tween = null } else tween = { a: { ...v }, b, t0: performance.now(), dur: 700 }; kick() },
+    goto(to, animate = true) { const b = { x: to.x, y: to.y, mpp: clamp(to.mpp || v.mpp, MIN, MAX) }; fix(b); if (!animate || ctx.reduced || Math.hypot(b.x - v.x, b.y - v.y) > 30000) { Object.assign(v, b); tween = null } else tween = { a: { ...v }, b, t0: performance.now(), dur: 700 }; kick() },
     select: kick, hover() {}, setMarkers: kick, setStart: kick,
     zoom: (f) => zoomAt(f), pan(dx, dy) { v.x += dx * v.mpp; v.y -= dy * v.mpp; bound(); kick() },
     stats: () => { const a = frames.slice().sort((p, q) => p - q); let px = 0; for (const b of bitmaps.values()) px += (b.land.width ** 2 + b.top.width ** 2) * 4; return { kind: '2d', bufMB: px / 1048576, frame: a.length ? a.reduce((p, q) => p + q, 0) / a.length : 0, p95: a.length ? a[Math.floor(a.length * .95)] : 0, bitmaps: bitmaps.size } },

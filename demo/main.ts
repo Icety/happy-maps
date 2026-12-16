@@ -4,7 +4,7 @@ import type { HappyMap, MapMode, MapStart, Marker, MarkerKind, TileIndex } from 
 // The demo: the national cut, six places with made-up markers, a 3D/flat toggle and an English/Dutch toggle.
 // Every URL is relative, so the page works under any folder (GitHub Pages serves it at /happy-maps/).
 
-const CUT = 'tiles/brp2025-20261205'
+const CUT = 'tiles/brp2025-20261216'
 
 type Place = MapStart & { id: string }
 type Lang = 'en' | 'nl'

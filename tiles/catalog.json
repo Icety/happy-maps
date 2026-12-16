@@ -3,8 +3,18 @@
   "regions": {
     "nl": {
       "name": "Netherlands",
-      "latest": "brp2025-20261205",
+      "latest": "brp2025-20261216",
       "cuts": [
+        {
+          "id": "brp2025-20261216",
+          "year": 2025,
+          "url": "https://github.com/Icety/happy-maps/releases/download/tiles-nl-brp2025-20261216/happy-maps-tiles-nl-brp2025-20261216.tar.gz",
+          "sha256": "46f35c316473182ae0839456bc8c7d91e985199c4a77779c25bbb1495875387b",
+          "bytes": 20973660,
+          "tiles": 2647,
+          "licence": "ODbL-1.0",
+          "credit": "© OpenStreetMap contributors, OpenMapTiles. Parcels 2025: RVO, PDOK."
+        },
         {
           "id": "brp2025-20261205",
           "year": 2025,
